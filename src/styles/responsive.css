@@ -1,0 +1,42 @@
+/* ===========================
+   响应式适配（375px–1600px 无溢出）
+   =========================== */
+@media (max-width: 760px) {
+  .doc-stats {
+    display: none;
+  }
+
+  .doc-title {
+    max-width: 40vw;
+  }
+
+  .reader-shell {
+    padding: 5rem 1.1rem 7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .landing {
+    padding: 1.5rem 1rem;
+  }
+
+  .dropzone {
+    padding: 2rem 1.1rem 1.75rem;
+  }
+
+  .dropzone-actions {
+    flex-direction: column;
+  }
+
+  .dropzone-actions .btn {
+    width: 100%;
+  }
+
+  .reader-bar {
+    padding: 0 0.5rem;
+  }
+
+  .doc-title {
+    max-width: 34vw;
+  }
+}

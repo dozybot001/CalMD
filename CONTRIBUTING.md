@@ -27,7 +27,8 @@ npm run build      # type-check and build static files into dist/
 ```text
 src/core/          Rendering and sanitizing, Mermaid, files and folders, storage, and Chinese and English copy
 src/styles/        Theme tokens, reading typography and the app layout
-src/main.ts        State, interactions and keyboard shortcuts
+src/app/           State, rendering, panels, events and keyboard shortcuts
+src/main.ts        Entry point: loads styles, restores the last session
 tests/             Unit tests
 public/            Static files, including the CalMD logo
 ```
@@ -66,7 +67,8 @@ npm run build      # 类型检查并构建纯静态文件到 dist/
 ```text
 src/core/          渲染与净化、Mermaid、文件与文件夹、存储、中英文案
 src/styles/        主题变量、阅读排版和界面布局
-src/main.ts        状态、交互和快捷键
+src/app/           状态、渲染、面板、事件和快捷键
+src/main.ts        入口：加载样式、恢复上次阅读
 tests/             单元测试
 public/            静态文件，含 CalMD 标志
 ```
