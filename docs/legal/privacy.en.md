@@ -14,7 +14,7 @@ CalMD has no accounts and no application server. The documents you open are pars
 
 - Settings (theme, font, text size, column width, line spacing, focus mode and interface language) are stored in the browser's localStorage.
 - The recently read list is stored in the browser's IndexedDB. It keeps up to 10 documents, each with its file name, full text, word count, reading position and time updated, and, in browsers that support it, the permission needed to read that file again.
-- The document you have open is also stored in IndexedDB, so a refresh brings you back to the same paragraph. For a folder, this includes its Markdown files and the images they use, up to 64 MB in all; it is removed when you go back to the home page or open another document.
+- The document you have open is also stored in IndexedDB, so a refresh brings you back to the same paragraph; the reading position is also kept in this tab's sessionStorage and is gone when you close the tab. For a folder, this includes all of its Markdown files and image files, up to 64 MB in all; beyond that, the contents are not stored and, in browsers that support it, only the permission needed to read those files again is kept. All of this is removed when you go back to the home page, and replaced when you open another document.
 
 This data stays in this browser on this device and is never uploaded. To delete the recently read list, click Clear next to Recently Read on the home page; to delete everything, clear this site's data in your browser settings.
 
