@@ -11,7 +11,8 @@
     "dev": "vite --port 4173",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
-    "test": "vitest run"
+    "test": "vitest run",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.0",

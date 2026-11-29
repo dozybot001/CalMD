@@ -17,8 +17,8 @@
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/reader-zh-dark.webp">
-  <img src="docs/assets/reader-zh-light.webp" alt="CalMD 用素纸主题显示示例文档：一条安静的顶栏和一栏衬线正文">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/calmd-reader-zh-dark.png">
+  <img src="docs/assets/calmd-reader-zh-light.png" alt="CalMD 用素纸主题显示一篇讲重试退避的笔记：安静的顶栏下面是一栏衬线正文，里面有公式、代码块和流程图">
 </picture>
 
 CalMD 在浏览器里直接打开本地 `.md` 文件或整个文件夹，显示成一张安静的阅读页。没有编辑工具栏，没有后端，文件不离开你的电脑。适合读 README、RFC、长文这类长文档。

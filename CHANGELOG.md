@@ -8,6 +8,7 @@
 - **Privacy Policy and Terms of Service**: Both texts open inside the About dialog in the interface language, so the document being read stays where it is. The same texts are in `docs/legal/`.
 - **Theme and language from a link**: `?theme=light` or `?theme=dark` and `?lang=en` or `?lang=zh` in the address set the brightness and the interface language. The choice is saved like any other preference and then removed from the address.
 - **Link preview and home-screen icon**: Shared links show the CalMD logo with the title and description, and adding the page to a phone's home screen uses the CalMD icon.
+- **Screenshot script**: `npm run screenshots` retakes the four README screenshots (Chinese and English, light and dark) from the sample notes in `scripts/`, using the local Chrome.
 
 ### Changed
 

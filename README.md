@@ -17,8 +17,8 @@
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/reader-en-dark.webp">
-  <img src="docs/assets/reader-en-light.webp" alt="CalMD showing a sample document on the paper theme: a quiet header bar and a single column of serif text">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/calmd-reader-en-dark.png">
+  <img src="docs/assets/calmd-reader-en-light.png" alt="CalMD showing a note on retrying with backoff on the paper theme: a quiet header bar above one column of serif text with a formula, a code block and a diagram">
 </picture>
 
 CalMD opens a local `.md` file, or a whole folder, in the browser and shows it as a quiet page for reading. There is no editor toolbar and no backend, and no file leaves your computer. It is for reading long documents such as READMEs, RFCs and essays.
