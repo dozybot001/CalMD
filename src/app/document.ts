@@ -20,10 +20,12 @@ import {
   saveActiveSession,
   saveRecentDoc,
   saveSessionBundle,
+  type ReadingAnchor,
 } from '../core/storage';
 import { scheduleChromeHide, showToast, updateProgressAndScrollSave } from './chrome';
 import { scrollBehavior, watchScrollRegions } from './focus';
 import { bindDrawerBodyEvents, markZoomableImages, renderDrawerBodyHtml } from './overlays';
+import { captureAnchor, restoreReadingPosition, stopPositionPin } from './position';
 import { isDarkTheme, state, t } from './state';
 import { renderApp, renderFrontmatterHtml } from './views';
 
@@ -142,16 +144,19 @@ export async function hotReloadActiveDocument(newContent: string, lastModified: 
 
   const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
   const ratio = scrollHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollHeight)) : 0;
-  void saveActiveSession({
-    id: doc.id,
-    name: doc.name,
-    path: doc.path,
-    content: doc.content,
-    lastModified: doc.lastModified,
-    scrollRatio: ratio,
-    fileHandle: doc.fileHandle,
-    fromBundle: Boolean(state.bundle),
-  });
+  void saveActiveSession(
+    {
+      id: doc.id,
+      name: doc.name,
+      path: doc.path,
+      content: doc.content,
+      lastModified: doc.lastModified,
+      scrollRatio: ratio,
+      fileHandle: doc.fileHandle,
+      fromBundle: Boolean(state.bundle),
+    },
+    captureAnchor(),
+  );
 
   if (!state.bundle) {
     await saveRecentDoc({
@@ -229,6 +234,8 @@ export async function openDocument(
   options: {
     bundle?: DocumentBundle | null;
     restoreScrollRatio?: number;
+    /** 上次读到的块；有它就按块还原，比按全文比例准 */
+    restoreAnchor?: ReadingAnchor | null;
     persistRecent?: boolean;
     targetHash?: string;
     /** 只是换语言或主题重绘：保留已打开的目录、排版浮层和顶栏状态 */
@@ -237,6 +244,7 @@ export async function openDocument(
 ): Promise<void> {
   activeWatcher?.stop();
   activeWatcher = null;
+  stopPositionPin();
 
   if (options.bundle !== undefined && options.bundle !== state.bundle) {
     state.bundle?.dispose();
@@ -287,16 +295,19 @@ export async function openDocument(
   }
   syncLiveDot();
 
-  void saveActiveSession({
-    id: doc.id,
-    name: doc.name,
-    path: doc.path,
-    content: doc.content,
-    lastModified: doc.lastModified,
-    scrollRatio: options.restoreScrollRatio ?? 0,
-    fileHandle: doc.fileHandle,
-    fromBundle: Boolean(state.bundle),
-  });
+  void saveActiveSession(
+    {
+      id: doc.id,
+      name: doc.name,
+      path: doc.path,
+      content: doc.content,
+      lastModified: doc.lastModified,
+      scrollRatio: options.restoreScrollRatio ?? 0,
+      fileHandle: doc.fileHandle,
+      fromBundle: Boolean(state.bundle),
+    },
+    options.restoreAnchor,
+  );
 
   if (options.persistRecent !== false && !state.bundle) {
     await saveRecentDoc({
@@ -318,10 +329,12 @@ export async function openDocument(
       target?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
       updateProgressAndScrollSave();
     });
-  } else if (options.restoreScrollRatio && options.restoreScrollRatio > 0.01) {
+  } else if (
+    options.restoreAnchor ||
+    (options.restoreScrollRatio && options.restoreScrollRatio > 0.01)
+  ) {
     requestAnimationFrame(() => {
-      const h = document.documentElement.scrollHeight - window.innerHeight;
-      if (h > 0) window.scrollTo({ top: Math.round(h * options.restoreScrollRatio!) });
+      restoreReadingPosition(options.restoreAnchor, options.restoreScrollRatio ?? 0);
       updateProgressAndScrollSave();
     });
   } else {
@@ -341,6 +354,7 @@ export function rerenderActiveDocument(): void {
   void openDocument(state.activeDoc, {
     bundle: state.bundle,
     restoreScrollRatio: ratio,
+    restoreAnchor: captureAnchor(),
     persistRecent: false,
     keepPanels: true,
   });

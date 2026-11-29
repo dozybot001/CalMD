@@ -13,6 +13,7 @@ import {
   clearSessionBundle,
   listRecentDocs,
   loadActiveSession,
+  loadSessionAnchor,
   loadSessionBundle,
   loadSessionScroll,
 } from './core/storage';
@@ -51,6 +52,7 @@ async function init(): Promise<void> {
       }
     }
     const restoreScrollRatio = loadSessionScroll(session.id) ?? session.scrollRatio;
+    const restoreAnchor = loadSessionAnchor(session.id);
     const bundle = session.fromBundle ? await restoreBundle(session.id) : null;
     const doc = bundle?.docs.find((d) => d.id === session.id) ?? {
       id: session.id,
@@ -65,7 +67,7 @@ async function init(): Promise<void> {
       lastModified,
       fileHandle: session.fileHandle ?? doc.fileHandle,
     });
-    await openDocument(doc, { bundle, restoreScrollRatio, persistRecent: false });
+    await openDocument(doc, { bundle, restoreScrollRatio, restoreAnchor, persistRecent: false });
     return;
   }
 

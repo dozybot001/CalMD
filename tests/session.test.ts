@@ -26,6 +26,8 @@ vi.mock('../src/core/storage', async (importOriginal) => ({
     scrollRatio: 0,
     fromBundle: true,
   })),
+  // 刷新前视口顶端在第三个块（链接那一段）的一半处
+  loadSessionAnchor: vi.fn(() => ({ index: 2, offset: 0.5, shift: 0 })),
   loadSessionBundle: vi.fn(async () => ({
     rootName: 'notes',
     files: [
@@ -36,9 +38,14 @@ vi.mock('../src/core/storage', async (importOriginal) => ({
   })),
 }));
 
+const scrollTo = vi.fn();
+
 beforeAll(async () => {
   document.body.innerHTML = '<div id="app"></div>';
-  window.scrollTo = (() => {}) as typeof window.scrollTo;
+  window.scrollTo = scrollTo as typeof window.scrollTo;
+  // jsdom 不做排版：让每个块都在视口下方 400px 处、高 200px
+  Element.prototype.getBoundingClientRect = () =>
+    ({ top: 400, bottom: 600, height: 200, width: 600 }) as DOMRect;
   URL.createObjectURL = vi.fn(() => IMAGE_URL);
   URL.revokeObjectURL = vi.fn();
   globalThis.IntersectionObserver = class {
@@ -63,6 +70,12 @@ describe('restoring a folder session after a reload', () => {
   it('resolves relative images against the restored folder', () => {
     const img = document.querySelector<HTMLImageElement>('#reader-article img');
     expect(img?.getAttribute('src')).toBe(IMAGE_URL);
+  });
+
+  it('scrolls back to the block that was at the top of the window', async () => {
+    await vi.waitFor(() =>
+      expect(scrollTo).toHaveBeenCalledWith({ top: 500, behavior: 'instant' }),
+    );
   });
 
   it('keeps the file list of the folder', () => {

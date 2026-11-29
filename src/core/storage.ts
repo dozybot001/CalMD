@@ -23,6 +23,16 @@ export interface ReaderPrefs {
   lang: Lang;
 }
 
+/** 阅读位置的锚点：视口顶端落在正文第几个块、块内多深 */
+export interface ReadingAnchor {
+  /** 正文（#reader-article）的第几个直接子元素 */
+  index: number;
+  /** 视口顶端在这个块里的相对深度：0 是块顶，1 是块底 */
+  offset: number;
+  /** 视口顶端不在块内时离块的像素距离：在块上方的间距里为负，越过块底为正 */
+  shift: number;
+}
+
 export interface RecentDoc {
   id: string;
   name: string;
@@ -236,12 +246,18 @@ export async function clearRecentDocs(): Promise<void> {
   }
 }
 
-export function saveSessionScroll(docId: string, scrollRatio: number): void {
+export function saveSessionScroll(
+  docId: string,
+  scrollRatio: number,
+  anchor?: ReadingAnchor | null,
+): void {
   try {
-    sessionStorage.setItem(
-      SESSION_SCROLL_KEY,
-      JSON.stringify({ id: docId, ratio: Math.max(0, Math.min(1, scrollRatio)) }),
-    );
+    const record: { id: string; ratio: number; anchor?: ReadingAnchor } = {
+      id: docId,
+      ratio: Math.max(0, Math.min(1, scrollRatio)),
+    };
+    if (anchor) record.anchor = anchor;
+    sessionStorage.setItem(SESSION_SCROLL_KEY, JSON.stringify(record));
   } catch {
     // 忽略
   }
@@ -261,6 +277,24 @@ export function loadSessionScroll(docId: string): number | null {
   }
 }
 
+/** 刷新前存下的阅读锚点；没有存过或内容不成形时返回 null，由调用方按比例还原 */
+export function loadSessionAnchor(docId: string): ReadingAnchor | null {
+  try {
+    const raw = sessionStorage.getItem(SESSION_SCROLL_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { id?: string; anchor?: Partial<ReadingAnchor> };
+    const anchor = parsed.anchor;
+    if (parsed.id !== docId || !anchor) return null;
+    const { index, offset, shift } = anchor;
+    if (typeof index !== 'number' || !Number.isInteger(index) || index < 0) return null;
+    if (typeof offset !== 'number' || !Number.isFinite(offset)) return null;
+    if (typeof shift !== 'number' || !Number.isFinite(shift)) return null;
+    return { index, offset: Math.max(0, Math.min(1, offset)), shift };
+  } catch {
+    return null;
+  }
+}
+
 export function clearSessionScroll(): void {
   try {
     sessionStorage.removeItem(SESSION_SCROLL_KEY);
@@ -269,10 +303,13 @@ export function clearSessionScroll(): void {
   }
 }
 
-export async function saveActiveSession(session: ActiveSession): Promise<void> {
+export async function saveActiveSession(
+  session: ActiveSession,
+  anchor?: ReadingAnchor | null,
+): Promise<void> {
   try {
     if (session.content.length > 5_000_000) return;
-    saveSessionScroll(session.id, session.scrollRatio);
+    saveSessionScroll(session.id, session.scrollRatio, anchor);
     const db = await openDb();
     const putRecord = (record: ActiveSession) =>
       new Promise<void>((resolve, reject) => {

@@ -2,6 +2,7 @@
 import { saveSessionScroll, updateRecentScroll } from '../core/storage';
 import { hasKeyboardFocus } from './focus';
 import { ICONS } from './icons';
+import { captureAnchor } from './position';
 import { state, t } from './state';
 
 let hideTimer: number | null = null;
@@ -95,7 +96,7 @@ export function updateProgressAndScrollSave(): void {
   }
 
   if (state.activeDoc) {
-    saveSessionScroll(state.activeDoc.id, ratio);
+    saveSessionScroll(state.activeDoc.id, ratio, captureAnchor());
     if (!state.bundle) {
       if (scrollSaveTimer !== null) window.clearTimeout(scrollSaveTimer);
       const docId = state.activeDoc.id;
