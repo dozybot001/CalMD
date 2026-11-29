@@ -100,13 +100,12 @@ export function bindGlobalEvents(): void {
     if (!inside) setSettingsOpen(false);
   });
 
-  // 全局拖拽导入（首页和阅读态均支持直接拖新文档切换）
+  // 全局拖拽导入：窗口里任何位置都能拖入，首页和阅读态一样；拖入时整屏亮起虚线框
   window.addEventListener('dragenter', (e) => {
     if (!e.dataTransfer?.types.includes('Files')) return;
     e.preventDefault();
     dragDepth++;
     document.getElementById('drop-overlay')?.classList.add('is-visible');
-    document.getElementById('landing-dropzone')?.classList.add('is-dragover');
   });
 
   window.addEventListener('dragover', (e) => {
@@ -119,7 +118,6 @@ export function bindGlobalEvents(): void {
     dragDepth = Math.max(0, dragDepth - 1);
     if (dragDepth === 0) {
       document.getElementById('drop-overlay')?.classList.remove('is-visible');
-      document.getElementById('landing-dropzone')?.classList.remove('is-dragover');
     }
   });
 
@@ -127,7 +125,6 @@ export function bindGlobalEvents(): void {
     e.preventDefault();
     dragDepth = 0;
     document.getElementById('drop-overlay')?.classList.remove('is-visible');
-    document.getElementById('landing-dropzone')?.classList.remove('is-dragover');
     if (!e.dataTransfer) return;
     const files = await extractFilesFromDataTransfer(e.dataTransfer);
     await handleFileInput(files);

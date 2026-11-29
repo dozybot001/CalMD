@@ -16,20 +16,40 @@
 }
 
 @media (max-width: 480px) {
+  :root {
+    --drop-inset: 10px;
+    --drop-radius: 16px;
+  }
+
   .landing {
-    padding: 1.5rem 1rem;
+    row-gap: 1.5rem;
+    padding: calc(var(--drop-inset) + 1.3rem) calc(var(--drop-inset) + 1rem)
+      calc(var(--drop-inset) + 1rem);
   }
 
-  .dropzone {
-    padding: 2rem 1.1rem 1.75rem;
+  .drop-title {
+    margin-top: 0.9rem;
+    font-size: 1.3rem;
   }
 
-  .dropzone-actions {
+  .recent-section {
+    margin-top: 1.7rem;
+  }
+
+  .landing-actions {
     flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 1.4rem;
   }
 
-  .dropzone-actions .btn {
+  .landing-actions .btn {
     width: 100%;
+    max-width: 300px;
+  }
+
+  .drop-overlay-box {
+    font-size: 1.2rem;
   }
 
   .reader-bar {

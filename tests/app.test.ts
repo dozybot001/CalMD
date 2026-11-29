@@ -12,6 +12,13 @@ function press(key: string, init: KeyboardEventInit = {}): void {
   window.dispatchEvent(new KeyboardEvent('keydown', { key, ...init }));
 }
 
+// jsdom 没有 DragEvent：用普通事件带上 dataTransfer，事件发在 window 上，等同于拖到页面任何位置
+function dragFiles(type: string, files: File[] = []): void {
+  const event = new Event(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'dataTransfer', { value: { types: ['Files'], items: [], files } });
+  window.dispatchEvent(event);
+}
+
 function byId<T extends HTMLElement = HTMLElement>(id: string): T {
   const el = document.getElementById(id);
   if (!el) throw new Error(`#${id} not found`);
@@ -40,10 +47,17 @@ beforeAll(async () => {
 
 describe('app shell', () => {
   it('starts on the landing page with the import actions', () => {
-    expect(document.getElementById('landing-dropzone')).not.toBeNull();
+    expect(document.querySelector('.landing h1')).not.toBeNull();
     expect(document.getElementById('btn-open-file')).not.toBeNull();
     expect(document.getElementById('btn-open-folder')).not.toBeNull();
     expect(document.getElementById('btn-open-paste')).not.toBeNull();
+  });
+
+  it('lights up the whole window while a file is dragged over it', () => {
+    dragFiles('dragenter');
+    expect(byId('drop-overlay').classList.contains('is-visible')).toBe(true);
+    dragFiles('dragleave');
+    expect(byId('drop-overlay').classList.contains('is-visible')).toBe(false);
   });
 
   it('switches the interface language on the landing page', () => {
@@ -173,6 +187,23 @@ describe('app shell', () => {
     press('h');
     expect(document.querySelector('.landing')).not.toBeNull();
     expect(document.getElementById('reader-article')).toBeNull();
+  });
+
+  it('opens a file dropped anywhere on the landing page', async () => {
+    // jsdom 的 File 没有 text()
+    const file = new File(['# Dropped title\n\nBody'], 'dropped.md', { type: 'text/markdown' });
+    Object.defineProperty(file, 'text', { value: async () => '# Dropped title\n\nBody' });
+    dragFiles('dragenter');
+    dragFiles('drop', [file]);
+
+    await vi.waitFor(() =>
+      expect(document.querySelector('#reader-article h1')?.textContent).toContain('Dropped title'),
+    );
+    expect(byId('drop-overlay').classList.contains('is-visible')).toBe(false);
+    expect(document.querySelector('.doc-title')?.textContent).toBe('dropped.md');
+
+    press('h');
+    expect(document.querySelector('.landing')).not.toBeNull();
   });
 
   it('opens pasted Markdown and sanitizes it', async () => {

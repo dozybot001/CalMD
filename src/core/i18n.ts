@@ -4,6 +4,7 @@ export interface Messages {
   tagline: string;
   dropTitle: string;
   dropHint: string;
+  dropHintPaste: string;
   openFile: string;
   openFolder: string;
   pasteMd: string;
@@ -103,12 +104,13 @@ export interface Messages {
 const zh: Messages = {
   tagline: '纯粹、安静的浏览器端 Markdown 阅读器',
   dropTitle: '拖入 Markdown 文件或文件夹开始阅读',
-  dropHint: '支持 .md / .markdown，拖入整个文件夹可自动加载本地图片与文档互链；也可直接 Cmd/Ctrl + V 粘贴',
+  dropHint: '支持 .md / .markdown，拖入整个文件夹可自动加载本地图片与文档互链',
+  dropHintPaste: '也可直接 Cmd/Ctrl + V 粘贴',
   openFile: '选择文件',
   openFolder: '打开文件夹',
   pasteMd: '粘贴文本',
   trySample: '试读示例文档',
-  privacyNote: '100% 本地浏览器渲染 · 不联网、不上传任何文档',
+  privacyNote: '100% 本地浏览器渲染 · 不上传任何文档',
   recentTitle: '最近阅读',
   clearRecent: '清空',
   backHome: '返回首页',
@@ -209,7 +211,8 @@ const zh: Messages = {
 const en: Messages = {
   tagline: 'A pure, quiet Markdown reader in your browser',
   dropTitle: 'Drop a Markdown file or folder to read',
-  dropHint: 'Supports .md / .markdown with local images & relative links in folders, or press Cmd/Ctrl + V to paste',
+  dropHint: 'Supports .md / .markdown with local images & relative links in folders',
+  dropHintPaste: 'Or press Cmd/Ctrl + V to paste',
   openFile: 'Open File',
   openFolder: 'Open Folder',
   pasteMd: 'Paste Text',

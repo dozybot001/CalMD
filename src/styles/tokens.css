@@ -185,6 +185,10 @@
   /* 输入框、开关、勾选框的边界：四套主题下与页面底色、卡片底色的对比度都不低于 3:1 */
   --control-border: color-mix(in srgb, var(--text-muted) 82%, var(--bg));
 
+  /* 拖入区的虚线框：离窗口四边的距离和圆角，首页与拖入遮罩共用 */
+  --drop-inset: 16px;
+  --drop-radius: 22px;
+
   /* 对话框尺寸档位（目前只有这一档）：外框高度固定，内容在正文区内部滚动；矮屏时不超出可视高度 */
   --dialog-width: 560px;
   --dialog-height: min(clamp(360px, 72vh, 600px), calc(100vh - 2rem));

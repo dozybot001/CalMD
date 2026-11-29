@@ -5,7 +5,7 @@ export const ICONS = {
     <path d="M16 42V22.5L32 34.5L48 22.5V42" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M22 46.5C25.5 44.6 28.8 44.6 32 46.5C35.2 48.4 38.5 48.4 42 46.5" stroke="var(--accent)" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/>
   </svg>`,
-  drop: `<svg class="dropzone-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  drop: `<svg class="drop-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M14 8h13l9 9v23a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z"/>
     <path d="M27 8v9h9"/>
     <path d="M18 27l6-6 6 6"/>

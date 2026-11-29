@@ -42,7 +42,7 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
     <input id="input-folder" type="file" webkitdirectory directory multiple class="sr-only" tabindex="-1" aria-hidden="true" />
 
     <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
-      <div class="drop-overlay-box">${m.dropOverlay}</div>
+      <div class="drop-overlay-box">${ICONS.drop}<span>${m.dropOverlay}</span></div>
     </div>
 
     <div id="paste-modal" class="modal-backdrop ${state.pasteOpen ? 'is-open' : ''}">
@@ -95,10 +95,7 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
               (doc, i) => `
             <li>
               <button type="button" class="recent-item" data-open-recent="${i}">
-                <span class="recent-item-main">
-                  ${ICONS.file}
-                  <span class="recent-item-name">${escapeHtml(doc.name)}</span>
-                </span>
+                <span class="recent-item-name">${escapeHtml(doc.name)}</span>
                 <span class="recent-item-meta">${m.wordsCount(doc.wordCount)}${
                   doc.scrollRatio > 0.03 ? ` · ${Math.round(doc.scrollRatio * 100)}%` : ''
                 }</span>
@@ -110,37 +107,26 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
       </section>`
         : '';
 
+    // 整个首页都是拖入区（拖拽在 window 上监听），虚线框贴着窗口四边；其余内容居中、淡化
     root.innerHTML = `
       <main class="landing">
-        <div class="landing-inner">
-          <div class="landing-top">
-            <div class="brand">
-              ${ICONS.logo}
-              <span class="brand-wordmark">Cal<span class="md-accent">MD</span></span>
-            </div>
-            <div class="landing-lang-row">
-              <button type="button" class="pill-btn" id="btn-cycle-theme" title="${m.theme} (1–4 / D)">
-                ${isDarkTheme(state.prefs.theme) ? ICONS.moon : ICONS.sun}
-                <span>${getThemeLabel(state.prefs.theme)}</span>
-              </button>
-              <button type="button" class="pill-btn" id="btn-toggle-lang" title="${m.language}">
-                ${ICONS.globe}
-                <span>${state.prefs.lang === 'zh' ? 'EN' : '中文'}</span>
-              </button>
-            </div>
+        <header class="landing-head">
+          <div class="brand">
+            ${ICONS.logo}
+            <span class="brand-wordmark">Cal<span class="md-accent">MD</span></span>
           </div>
-
           <p class="landing-tagline">${m.tagline}</p>
+        </header>
 
-          <div class="dropzone" id="landing-dropzone">
-            ${ICONS.drop}
-            <h1 class="dropzone-title">${m.dropTitle}</h1>
-            <p class="dropzone-hint">${m.dropHint}</p>
-            <div class="dropzone-actions">
-              <button type="button" class="btn btn-primary" id="btn-open-file">${ICONS.file}<span>${m.openFile}</span></button>
-              <button type="button" class="btn" id="btn-open-folder">${ICONS.folder}<span>${m.openFolder}</span></button>
-              <button type="button" class="btn" id="btn-open-paste">${ICONS.paste}<span>${m.pasteMd}</span></button>
-            </div>
+        <div class="landing-main">
+          ${ICONS.drop}
+          <h1 class="drop-title">${m.dropTitle}</h1>
+          <p class="drop-hint"><span>${m.dropHint}</span><span>${m.dropHintPaste}</span></p>
+
+          <div class="landing-actions">
+            <button type="button" class="btn" id="btn-open-file">${ICONS.file}<span>${m.openFile}</span></button>
+            <button type="button" class="btn" id="btn-open-folder">${ICONS.folder}<span>${m.openFolder}</span></button>
+            <button type="button" class="btn" id="btn-open-paste">${ICONS.paste}<span>${m.pasteMd}</span></button>
           </div>
 
           <div class="sample-row">
@@ -148,9 +134,21 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
           </div>
 
           ${recentHtml}
-
-          <footer class="landing-footer">${m.privacyNote}</footer>
         </div>
+
+        <footer class="landing-footer">
+          <div class="landing-prefs">
+            <button type="button" class="pill-btn" id="btn-cycle-theme" title="${m.theme} (1–4 / D)">
+              ${isDarkTheme(state.prefs.theme) ? ICONS.moon : ICONS.sun}
+              <span>${getThemeLabel(state.prefs.theme)}</span>
+            </button>
+            <button type="button" class="pill-btn" id="btn-toggle-lang" title="${m.language}">
+              ${ICONS.globe}
+              <span>${state.prefs.lang === 'zh' ? 'EN' : '中文'}</span>
+            </button>
+          </div>
+          <p class="landing-privacy">${m.privacyNote}</p>
+        </footer>
       </main>
       ${sharedOverlays}
     `;

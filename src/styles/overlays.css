@@ -5,11 +5,8 @@
   position: fixed;
   inset: 0;
   z-index: 80;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: var(--bg-elevated);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(14px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 150ms ease;
@@ -20,13 +17,23 @@
   pointer-events: auto;
 }
 
+/* 虚线框铺满整屏，和首页那圈虚线在同一位置：窗口里任何位置都能松手 */
 .drop-overlay-box {
-  padding: 2rem 3rem;
-  border-radius: 18px;
+  position: absolute;
+  inset: var(--drop-inset);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  padding: 1.5rem;
+  border-radius: var(--drop-radius);
   border: 2px dashed var(--accent);
-  background: var(--surface);
+  background: var(--accent-soft);
   font-family: var(--font-serif);
-  font-size: 1.2rem;
+  font-size: 1.45rem;
+  font-weight: 600;
+  text-align: center;
   color: var(--text);
 }
 
