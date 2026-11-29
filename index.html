@@ -3,12 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CalMD — Quiet Markdown Reader</title>
+    <title>CalMD — A pure, quiet Markdown reader</title>
     <meta
       name="description"
-      content="CalMD is a pure, quiet, browser-based Markdown reader built for distraction-free fullscreen reading."
+      content="A pure, quiet Markdown reader. CalMD opens local .md files and folders in your browser for full-screen reading; nothing is uploaded."
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <!-- 链接预览只认绝对网址；网页版换地址时，这里的两处网址一起改 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CalMD" />
+    <meta property="og:title" content="CalMD — A pure, quiet Markdown reader" />
+    <meta
+      property="og:description"
+      content="A pure, quiet Markdown reader. CalMD opens local .md files and folders in your browser for full-screen reading; nothing is uploaded."
+    />
+    <meta property="og:url" content="https://dozybot001.github.io/CalMD/" />
+    <meta property="og:image" content="https://dozybot001.github.io/CalMD/og-image.png" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="1024" />
+    <meta property="og:image:alt" content="CalMD logo" />
+    <meta name="twitter:card" content="summary" />
     <script>
       (function () {
         var BG = { paper: '#faf8f4', sepia: '#f3ecd8', mist: '#1b1c1f', ink: '#0f1012' };
@@ -17,6 +32,10 @@
           var raw = localStorage.getItem('calmd.prefs.v1');
           var prefs = raw ? JSON.parse(raw) : null;
           var theme = prefs && BG[prefs.theme] ? prefs.theme : 'paper';
+          // 地址里带了 theme=light|dark 时先按它上色，和入口脚本的取法一致，避免先亮后暗
+          var want = new URLSearchParams(location.search).get('theme');
+          if (want === 'dark' && !DARK[theme]) theme = 'mist';
+          if (want === 'light' && DARK[theme]) theme = 'paper';
           var root = document.documentElement;
           root.dataset.theme = theme;
           if (prefs && (prefs.font === 'serif' || prefs.font === 'sans' || prefs.font === 'mono')) {
@@ -27,11 +46,11 @@
         } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-CoJ56zmh.js"></script>
+    <script type="module" crossorigin src="./assets/index-BTF6IjCp.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/mermaid-DLErF9Bc.js">
     <link rel="modulepreload" crossorigin href="./assets/hljs-DlrB-f6O.js">
     <link rel="modulepreload" crossorigin href="./assets/katex-CQL9J12G.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-ryESo8VP.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-CyqGqg4T.css">
   </head>
   <body>
     <div id="app"></div>
