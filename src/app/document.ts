@@ -13,7 +13,14 @@ import {
   type FileWithHandle,
   type LocalDoc,
 } from '../core/files';
-import { clearActiveSession, listRecentDocs, saveActiveSession, saveRecentDoc } from '../core/storage';
+import {
+  clearActiveSession,
+  clearSessionBundle,
+  listRecentDocs,
+  saveActiveSession,
+  saveRecentDoc,
+  saveSessionBundle,
+} from '../core/storage';
 import { scheduleChromeHide, showToast, updateProgressAndScrollSave } from './chrome';
 import { bindDrawerBodyEvents, renderDrawerBodyHtml } from './overlays';
 import { isDarkTheme, state, t } from './state';
@@ -131,6 +138,7 @@ export async function hotReloadActiveDocument(newContent: string, lastModified: 
     lastModified: doc.lastModified,
     scrollRatio: ratio,
     fileHandle: doc.fileHandle,
+    fromBundle: Boolean(state.bundle),
   });
 
   if (!state.bundle) {
@@ -219,6 +227,7 @@ export async function openDocument(
   if (options.bundle !== undefined && options.bundle !== state.bundle) {
     state.bundle?.dispose();
     state.bundle = options.bundle;
+    if (!options.bundle) void clearSessionBundle();
   }
 
   state.activeDoc = doc;
@@ -270,6 +279,7 @@ export async function openDocument(
     lastModified: doc.lastModified,
     scrollRatio: options.restoreScrollRatio ?? 0,
     fileHandle: doc.fileHandle,
+    fromBundle: Boolean(state.bundle),
   });
 
   if (options.persistRecent !== false && !state.bundle) {
@@ -392,6 +402,7 @@ export async function handleFileInput(files: FileList | File[], rootLabel?: stri
     showToast(t().emptyFolder, 3000);
     return;
   }
+  void saveSessionBundle(bundle.rootName, bundle.sourceFiles);
   await openDocument(bundle.docs[0], { bundle, persistRecent: false });
 }
 

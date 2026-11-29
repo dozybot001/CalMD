@@ -1,5 +1,12 @@
 import { detectDefaultLang, type Lang } from './i18n';
-import type { FileSystemFileHandleLike } from './files';
+import {
+  attachMetaToFile,
+  ensureHandleReadable,
+  isMarkdownFileName,
+  type BundleSourceFile,
+  type FileSystemFileHandleLike,
+  type FileWithHandle,
+} from './files';
 
 export type ThemeId = 'paper' | 'sepia' | 'mist' | 'ink';
 export type FontId = 'serif' | 'sans' | 'mono';
@@ -34,6 +41,22 @@ export interface ActiveSession {
   lastModified: number;
   scrollRatio: number;
   fileHandle?: FileSystemFileHandleLike;
+  /** 这篇文档是从文件夹里打开的，刷新后要连同文件夹一起还原 */
+  fromBundle?: boolean;
+}
+
+interface StoredBundleFile {
+  path: string;
+  name: string;
+  type: string;
+  lastModified: number;
+  blob?: Blob;
+  handle?: FileSystemFileHandleLike;
+}
+
+interface StoredBundle {
+  rootName: string;
+  files: StoredBundleFile[];
 }
 
 const PREFS_STORAGE_NAME = 'calmd.prefs.v1';
@@ -43,6 +66,9 @@ const DB_VERSION = 2;
 const STORE_NAME = 'recent_docs';
 const SESSION_STORE_NAME = 'active_session';
 const ACTIVE_SESSION_KEY = 'current';
+const SESSION_BUNDLE_KEY = 'bundle';
+/** 文件夹快照最多存这么多字节的文件内容；超出的文件只记磁盘句柄，没有句柄的不记 */
+const MAX_BUNDLE_SNAPSHOT_BYTES = 64 * 1024 * 1024;
 const MAX_RECENT = 10;
 
 export const DEFAULT_PREFS: ReaderPrefs = {
@@ -289,6 +315,107 @@ export async function clearActiveSession(): Promise<void> {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(SESSION_STORE_NAME, 'readwrite');
       tx.objectStore(SESSION_STORE_NAME).delete(ACTIVE_SESSION_KEY);
+      tx.objectStore(SESSION_STORE_NAME).delete(SESSION_BUNDLE_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    // 忽略
+  }
+}
+
+/** 把打开的文件夹存进本地，页面刷新后图片、文档互链和文件列表还在 */
+export async function saveSessionBundle(
+  rootName: string,
+  sources: BundleSourceFile[],
+): Promise<void> {
+  try {
+    // 文档排在图片前面，容量不够时先保住文档
+    const ordered = [...sources].sort(
+      (a, b) =>
+        Number(!isMarkdownFileName(a.file.name)) - Number(!isMarkdownFileName(b.file.name)),
+    );
+    let used = 0;
+    const files: StoredBundleFile[] = [];
+    for (const { path, file } of ordered) {
+      const entry: StoredBundleFile = {
+        path,
+        name: file.name,
+        type: file.type,
+        lastModified: file.lastModified,
+        handle: file.__calmdHandle,
+      };
+      if (used + file.size <= MAX_BUNDLE_SNAPSHOT_BYTES) {
+        entry.blob = file;
+        used += file.size;
+      } else if (!entry.handle) {
+        continue;
+      }
+      files.push(entry);
+    }
+
+    const db = await openDb();
+    const putRecord = (record: StoredBundle) =>
+      new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(SESSION_STORE_NAME, 'readwrite');
+        tx.objectStore(SESSION_STORE_NAME).put(record, SESSION_BUNDLE_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    try {
+      await putRecord({ rootName, files });
+    } catch {
+      // 某些环境无法序列化句柄，只存文件内容
+      await putRecord({
+        rootName,
+        files: files.filter((f) => f.blob).map(({ handle: _ignored, ...plain }) => plain),
+      });
+    }
+  } catch {
+    // 存不下就不存，刷新后退回只恢复当前文档
+  }
+}
+
+export async function loadSessionBundle(): Promise<{
+  rootName: string;
+  files: FileWithHandle[];
+} | null> {
+  try {
+    const db = await openDb();
+    const stored = await new Promise<StoredBundle | undefined>((resolve, reject) => {
+      const tx = db.transaction(SESSION_STORE_NAME, 'readonly');
+      const req = tx.objectStore(SESSION_STORE_NAME).get(SESSION_BUNDLE_KEY);
+      req.onsuccess = () => resolve(req.result as StoredBundle | undefined);
+      req.onerror = () => reject(req.error);
+    });
+    if (!stored) return null;
+
+    const files: FileWithHandle[] = [];
+    for (const entry of stored.files) {
+      let file: File | null = null;
+      if (entry.blob) {
+        file = new File([entry.blob], entry.name, {
+          type: entry.type,
+          lastModified: entry.lastModified,
+        });
+      } else if (entry.handle && (await ensureHandleReadable(entry.handle, false))) {
+        file = await entry.handle.getFile().catch(() => null);
+      }
+      if (file) files.push(attachMetaToFile(file, entry.path, entry.handle));
+    }
+    return { rootName: stored.rootName, files };
+  } catch {
+    return null;
+  }
+}
+
+export async function clearSessionBundle(): Promise<void> {
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(SESSION_STORE_NAME, 'readwrite');
+      tx.objectStore(SESSION_STORE_NAME).delete(SESSION_BUNDLE_KEY);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });

@@ -198,6 +198,7 @@ describe('reading stats, files and storage prefs', () => {
     const bundle = await buildBundleFromFiles([f1, f2]);
     expect(bundle).not.toBeNull();
     expect(bundle?.resolveDoc('notes/index.md', '00_map.md')?.name).toBe('00_map.md');
+    expect(bundle?.sourceFiles.map((f) => f.path)).toEqual(['notes/index.md', 'notes/00_map.md']);
     bundle?.dispose();
   });
 

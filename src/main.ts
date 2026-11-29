@@ -8,12 +8,29 @@ import './styles/settings.css';
 import './styles/overlays.css';
 import './styles/responsive.css';
 
-import { ensureHandleReadable } from './core/files';
-import { listRecentDocs, loadActiveSession, loadSessionScroll } from './core/storage';
+import { buildBundleFromFiles, ensureHandleReadable, type DocumentBundle } from './core/files';
+import {
+  clearSessionBundle,
+  listRecentDocs,
+  loadActiveSession,
+  loadSessionBundle,
+  loadSessionScroll,
+} from './core/storage';
 import { openDocument } from './app/document';
 import { bindGlobalEvents } from './app/keyboard';
 import { applyPrefsToDocument, state } from './app/state';
 import { renderApp } from './app/views';
+
+/** 还原上次打开的文件夹；里面找不到当前文档时作废 */
+async function restoreBundle(docId: string): Promise<DocumentBundle | null> {
+  const stored = await loadSessionBundle();
+  if (!stored) return null;
+  const bundle = await buildBundleFromFiles(stored.files, stored.rootName);
+  if (bundle?.docs.some((d) => d.id === docId)) return bundle;
+  bundle?.dispose();
+  void clearSessionBundle();
+  return null;
+}
 
 async function init(): Promise<void> {
   applyPrefsToDocument();
@@ -34,17 +51,21 @@ async function init(): Promise<void> {
       }
     }
     const restoreScrollRatio = loadSessionScroll(session.id) ?? session.scrollRatio;
-    await openDocument(
-      {
-        id: session.id,
-        name: session.name,
-        path: session.path,
-        content,
-        lastModified,
-        fileHandle: session.fileHandle,
-      },
-      { bundle: null, restoreScrollRatio, persistRecent: false },
-    );
+    const bundle = session.fromBundle ? await restoreBundle(session.id) : null;
+    const doc = bundle?.docs.find((d) => d.id === session.id) ?? {
+      id: session.id,
+      name: session.name,
+      path: session.path,
+      content,
+      lastModified,
+    };
+    // 当前文档以会话里的最新正文为准，文件夹快照里的可能是打开时的旧内容
+    Object.assign(doc, {
+      content,
+      lastModified,
+      fileHandle: session.fileHandle ?? doc.fileHandle,
+    });
+    await openDocument(doc, { bundle, restoreScrollRatio, persistRecent: false });
     return;
   }
 

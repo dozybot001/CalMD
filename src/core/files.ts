@@ -45,9 +45,16 @@ export interface LocalDoc {
   fileHandle?: FileSystemFileHandleLike;
 }
 
+export interface BundleSourceFile {
+  path: string;
+  file: FileWithHandle;
+}
+
 export interface DocumentBundle {
   rootName: string;
   docs: LocalDoc[];
+  /** 这个文件夹里实际用到的文档和图片，页面刷新后靠它们还原 */
+  sourceFiles: BundleSourceFile[];
   resolveAsset: (docPath: string, src: string) => string | undefined;
   resolveDoc: (docPath: string, href: string) => LocalDoc | undefined;
   dispose: () => void;
@@ -120,7 +127,8 @@ export function resolveRelativePath(docPath: string, assetSrc: string): string {
   return normalizePath([...dirParts, decoded].join('/'));
 }
 
-function attachMetaToFile(
+/** 给文件补上文件夹内的相对路径和磁盘句柄 */
+export function attachMetaToFile(
   file: File,
   relPath: string,
   handle?: FileSystemFileHandleLike,
@@ -205,6 +213,7 @@ export async function buildBundleFromFiles(
 ): Promise<DocumentBundle | null> {
   const files = Array.from(fileList) as FileWithHandle[];
   const docs: LocalDoc[] = [];
+  const sourceFiles: BundleSourceFile[] = [];
   const assetUrls = new Map<string, string>();
   const createdUrls: string[] = [];
 
@@ -224,8 +233,10 @@ export async function buildBundleFromFiles(
         lastModified: file.lastModified || Date.now(),
         fileHandle: file.__calmdHandle,
       });
+      sourceFiles.push({ path: relPath, file });
     } else if (IMAGE_EXT.test(file.name)) {
       const url = URL.createObjectURL(file);
+      sourceFiles.push({ path: relPath, file });
       createdUrls.push(url);
       assetUrls.set(relPath, url);
       assetUrls.set(relPath.toLowerCase(), url);
@@ -249,6 +260,7 @@ export async function buildBundleFromFiles(
   return {
     rootName: rootLabel || firstDir,
     docs,
+    sourceFiles,
     resolveAsset: (docPath: string, src: string) => {
       const candidate = resolveRelativePath(docPath, src);
       if (assetUrls.has(candidate)) return assetUrls.get(candidate);
