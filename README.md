@@ -7,7 +7,7 @@
 <p align="center">A pure, quiet Markdown reader</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.2.0-476A5B" alt="Version 0.2.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.3.0-476A5B" alt="Version 0.3.0"></a>
   <a href="https://github.com/dozybot001/CalMD/actions/workflows/ci.yml"><img src="https://github.com/dozybot001/CalMD/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/dozybot001/CalMD" alt="License"></a>
 </p>
