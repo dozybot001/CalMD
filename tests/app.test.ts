@@ -63,7 +63,9 @@ describe('app shell', () => {
   it('switches the interface language on the landing page', () => {
     const before = document.documentElement.lang;
     const tagline = document.querySelector('.landing-tagline')?.textContent;
+    expect(document.title).toBe(`CalMD — ${tagline}`);
     byId('btn-toggle-lang').click();
+    expect(document.title).not.toBe(`CalMD — ${tagline}`);
     expect(document.documentElement.lang).not.toBe(before);
     expect(document.querySelector('.landing-tagline')?.textContent).not.toBe(tagline);
     byId('btn-toggle-lang').click();

@@ -6,6 +6,8 @@
 
 - **The whole landing page is the drop area**: The dashed frame now runs around the whole window instead of a box in the middle, and it lights up in place while a file is dragged over any part of the page. The brand, the import buttons, recent documents and the notes are centred on one axis and toned down, so the drop prompt is the one thing that stands out.
 
+- **One-line definition**: The landing page, the page title and description, the package description and both READMEs now use the same sentence: “A pure, quiet Markdown reader” (“纯粹、安静的 Markdown 阅读器”). The landing page title follows the interface language.
+
 ### Fixed
 
 - **Local-only note**: The Chinese note at the bottom of the landing page no longer says the app never goes online. Images that a document links to by URL are loaded by the browser from their own site; documents are still never uploaded.

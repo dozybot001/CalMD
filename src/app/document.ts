@@ -375,7 +375,6 @@ export function goHome(): void {
   state.view = 'landing';
   state.drawerOpen = false;
   state.settingsOpen = false;
-  document.title = 'CalMD — Quiet Markdown Reader';
   renderApp();
 }
 

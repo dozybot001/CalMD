@@ -102,7 +102,7 @@ export interface Messages {
 }
 
 const zh: Messages = {
-  tagline: '纯粹、安静的浏览器端 Markdown 阅读器',
+  tagline: '纯粹、安静的 Markdown 阅读器',
   dropTitle: '拖入 Markdown 文件或文件夹开始阅读',
   dropHint: '支持 .md / .markdown，拖入整个文件夹可自动加载本地图片与文档互链',
   dropHintPaste: '也可直接 Cmd/Ctrl + V 粘贴',
@@ -209,7 +209,7 @@ const zh: Messages = {
 };
 
 const en: Messages = {
-  tagline: 'A pure, quiet Markdown reader in your browser',
+  tagline: 'A pure, quiet Markdown reader',
   dropTitle: 'Drop a Markdown file or folder to read',
   dropHint: 'Supports .md / .markdown with local images & relative links in folders',
   dropHintPaste: 'Or press Cmd/Ctrl + V to paste',

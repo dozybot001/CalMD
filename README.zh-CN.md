@@ -4,7 +4,7 @@
 
 <h1 align="center">CalMD</h1>
 
-<p align="center">纯粹、安静的浏览器端 Markdown 阅读器，一切特性服务于全屏沉浸式阅读</p>
+<p align="center">纯粹、安静的 Markdown 阅读器</p>
 
 <p align="center">
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.2.0-476A5B" alt="版本 0.2.0"></a>

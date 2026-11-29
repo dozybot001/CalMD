@@ -4,7 +4,7 @@
 
 <h1 align="center">CalMD</h1>
 
-<p align="center">A calm, browser-based Markdown reader built for full-screen reading</p>
+<p align="center">A pure, quiet Markdown reader</p>
 
 <p align="center">
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.2.0-476A5B" alt="Version 0.2.0"></a>

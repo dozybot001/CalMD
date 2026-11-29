@@ -107,6 +107,9 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
       </section>`
         : '';
 
+    // 首页的标题写「产品名 — 一句话定义」，随界面语言切换
+    document.title = `CalMD — ${m.tagline}`;
+
     // 整个首页都是拖入区（拖拽在 window 上监听），虚线框贴着窗口四边；其余内容居中、淡化
     root.innerHTML = `
       <main class="landing">
