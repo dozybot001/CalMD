@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://tenonai.cn/">Website</a> · <a href="#documentation">Docs</a> · <a href="README.zh-CN.md">简体中文</a>
+  <a href="https://tenonai.cn/products/calmd/">Website</a> · <a href="#documentation">Docs</a> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 <picture>
