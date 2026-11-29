@@ -15,7 +15,7 @@
 - `src/styles/`：`tokens.css`（4 套主题与排版变量）、`prose.css`（书卷排版样式）、`base.css`（基础重置）、`landing.css`（首页）、`reader.css`（进度线、自动隐藏顶栏与抽屉）、`settings.css`（排版浮层）、`overlays.css`（拖拽遮罩、弹窗、Lightbox、Toast）、`responsive.css`（响应式，须最后引入）。
 - `src/app/`：界面层。`state.ts`（状态与偏好）、`icons.ts`、`chrome.ts`（顶栏隐藏、进度、全屏、Toast）、`document.ts`（打开、热重载、导入）、`views.ts`（首页与阅读页渲染）、`settings.ts`（排版浮层）、`overlays.ts`（抽屉与弹窗）、`events.ts`（点击绑定）、`keyboard.ts`（全局事件与快捷键）。
 - `src/main.ts`：入口，引入样式、恢复上次会话。
-- `tests/`：核心渲染、安全净化与路径解析单元测试。
+- `tests/`：核心渲染、安全净化与路径解析单元测试（`markdown.test.ts`），界面层冒烟测试（`app.test.ts`）。
 - 文件大小：自己写的代码、样式和测试，单个文件宜在 400 行以内，超过 800 行要按功能拆分，不为凑行数切碎。
 
 ## 改动后检查

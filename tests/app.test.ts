@@ -1,0 +1,133 @@
+// 界面层冒烟测试：入口能启动，文档能打开，常用快捷键与浮层联动正常。
+// 应用是带模块级状态的单例，下面的用例按顺序共用同一个页面。
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+
+// jsdom 没有布局能力，图表渲染另在真实浏览器里核对
+vi.mock('../src/core/mermaid', () => ({
+  renderMermaidBlocks: vi.fn(async () => {}),
+}));
+
+function press(key: string, init: KeyboardEventInit = {}): void {
+  window.dispatchEvent(new KeyboardEvent('keydown', { key, ...init }));
+}
+
+function byId<T extends HTMLElement = HTMLElement>(id: string): T {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`#${id} not found`);
+  return el as T;
+}
+
+function isOpen(id: string): boolean {
+  return byId(id).classList.contains('is-open');
+}
+
+beforeAll(async () => {
+  document.body.innerHTML = '<div id="app"></div>';
+  window.scrollTo = (() => {}) as typeof window.scrollTo;
+  globalThis.IntersectionObserver = class {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+    takeRecords(): IntersectionObserverEntry[] {
+      return [];
+    }
+  } as unknown as typeof IntersectionObserver;
+
+  await import('../src/main');
+  await vi.waitFor(() => expect(document.querySelector('.landing')).not.toBeNull());
+});
+
+describe('app shell', () => {
+  it('starts on the landing page with the import actions', () => {
+    expect(document.getElementById('landing-dropzone')).not.toBeNull();
+    expect(document.getElementById('btn-open-file')).not.toBeNull();
+    expect(document.getElementById('btn-open-folder')).not.toBeNull();
+    expect(document.getElementById('btn-open-paste')).not.toBeNull();
+  });
+
+  it('switches the interface language on the landing page', () => {
+    const before = document.documentElement.lang;
+    const tagline = document.querySelector('.landing-tagline')?.textContent;
+    byId('btn-toggle-lang').click();
+    expect(document.documentElement.lang).not.toBe(before);
+    expect(document.querySelector('.landing-tagline')?.textContent).not.toBe(tagline);
+    byId('btn-toggle-lang').click();
+    expect(document.documentElement.lang).toBe(before);
+  });
+
+  it('opens the sample document in the reader with a table of contents', async () => {
+    byId('btn-try-sample').click();
+    await vi.waitFor(() => expect(document.querySelector('#reader-article h1')).not.toBeNull());
+    expect(document.querySelector('.landing')).toBeNull();
+    expect(document.querySelectorAll('#drawer-body .toc-link').length).toBeGreaterThan(0);
+    expect(document.title).toContain('CalMD');
+  });
+
+  it('toggles the contents drawer with T and closes it with Escape', () => {
+    press('t');
+    expect(isOpen('reader-drawer')).toBe(true);
+    press('Escape');
+    expect(isOpen('reader-drawer')).toBe(false);
+  });
+
+  it('opens the appearance popover with A and applies theme and layout changes', () => {
+    press('a');
+    expect(isOpen('settings-popover')).toBe(true);
+
+    document.querySelector<HTMLButtonElement>('[data-set-theme="ink"]')?.click();
+    expect(document.documentElement.dataset.theme).toBe('ink');
+    expect(document.documentElement.style.colorScheme).toBe('dark');
+
+    const measure = document.documentElement.style.getPropertyValue('--reader-measure');
+    press('w');
+    expect(document.documentElement.style.getPropertyValue('--reader-measure')).not.toBe(measure);
+
+    const size = document.documentElement.style.getPropertyValue('--reader-size');
+    press(']');
+    expect(document.documentElement.style.getPropertyValue('--reader-size')).not.toBe(size);
+
+    press('Escape');
+    expect(isOpen('settings-popover')).toBe(false);
+    press('1');
+    expect(document.documentElement.dataset.theme).toBe('paper');
+  });
+
+  it('toggles focus mode with S', () => {
+    const before = document.body.classList.contains('focus-mode');
+    press('s');
+    expect(document.body.classList.contains('focus-mode')).toBe(!before);
+    press('s');
+    expect(document.body.classList.contains('focus-mode')).toBe(before);
+  });
+
+  it('shows the shortcuts dialog with ? and blocks other keys while it is open', () => {
+    press('?');
+    expect(isOpen('shortcuts-modal')).toBe(true);
+    press('t');
+    expect(isOpen('reader-drawer')).toBe(false);
+    press('?');
+    expect(isOpen('shortcuts-modal')).toBe(false);
+  });
+
+  it('returns to the landing page with H', () => {
+    press('h');
+    expect(document.querySelector('.landing')).not.toBeNull();
+    expect(document.getElementById('reader-article')).toBeNull();
+  });
+
+  it('opens pasted Markdown and sanitizes it', async () => {
+    press('v');
+    expect(isOpen('paste-modal')).toBe(true);
+    byId<HTMLTextAreaElement>('paste-textarea').value =
+      '# Pasted title\n\nHello <script>window.__calmdPwned = true</script> [x](javascript:alert(1))';
+    byId('confirm-paste-btn').click();
+
+    await vi.waitFor(() =>
+      expect(document.querySelector('#reader-article h1')?.textContent).toContain('Pasted title'),
+    );
+    const article = byId('reader-article');
+    expect(article.querySelector('script')).toBeNull();
+    expect(article.querySelector('a[href^="javascript:"]')).toBeNull();
+    expect(document.querySelector('.doc-title')?.textContent).toBe('Pasted title.md');
+  });
+});
