@@ -10,6 +10,17 @@ export interface Messages {
   pasteMd: string;
   trySample: string;
   privacyNote: string;
+  aboutTitle: string;
+  aboutVersion: (version: string, build: string) => string;
+  aboutIntro: string;
+  aboutDetail: string;
+  publisher: string;
+  publisherName: string;
+  publisherLabel: string;
+  privacyPolicy: string;
+  termsOfService: string;
+  feedback: string;
+  sourceCode: string;
   recentTitle: string;
   clearRecent: string;
   backHome: string;
@@ -111,6 +122,19 @@ const zh: Messages = {
   pasteMd: '粘贴文本',
   trySample: '试读示例文档',
   privacyNote: '100% 本地浏览器渲染 · 不上传任何文档',
+  aboutTitle: '关于 CalMD',
+  aboutVersion: (version, build) => (build ? `版本 ${version}（构建 ${build}）` : `版本 ${version}`),
+  aboutIntro:
+    '纯粹、安静的 Markdown 阅读器。CalMD 在浏览器里打开本地的 .md 文件和文件夹，只读不写，适合读长文、技术文档和项目 README。',
+  aboutDetail:
+    '支持全屏沉浸、专注聚光、四套纸张主题和目录，代码、表格、公式和 Mermaid 图表都能显示。文档只在这台设备的浏览器里解析，不会上传。',
+  publisher: '出品方',
+  publisherName: '榫卯 Tenon AI',
+  publisherLabel: '出品方：榫卯 Tenon AI',
+  privacyPolicy: '隐私政策',
+  termsOfService: '用户协议',
+  feedback: '意见反馈',
+  sourceCode: '源代码',
   recentTitle: '最近阅读',
   clearRecent: '清空',
   backHome: '返回首页',
@@ -218,6 +242,19 @@ const en: Messages = {
   pasteMd: 'Paste Text',
   trySample: 'Read Sample',
   privacyNote: '100% local in your browser · No uploads, no tracking',
+  aboutTitle: 'About CalMD',
+  aboutVersion: (version, build) => (build ? `Version ${version} (build ${build})` : `Version ${version}`),
+  aboutIntro:
+    'A pure, quiet Markdown reader. CalMD opens local .md files and folders in your browser, read-only, for long reads, technical documents and project READMEs.',
+  aboutDetail:
+    'It offers fullscreen reading, focus dim, four paper themes and a table of contents, and renders code, tables, formulas and Mermaid diagrams. Documents are parsed in this browser on this device and are never uploaded.',
+  publisher: 'Publisher',
+  publisherName: 'Tenon AI',
+  publisherLabel: 'Publisher: Tenon AI',
+  privacyPolicy: 'Privacy Policy',
+  termsOfService: 'Terms of Service',
+  feedback: 'Feedback',
+  sourceCode: 'Source code',
   recentTitle: 'Recently Read',
   clearRecent: 'Clear',
   backHome: 'Home',

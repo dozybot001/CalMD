@@ -8,6 +8,7 @@ import './styles/settings.css';
 import './styles/overlays.css';
 import './styles/responsive.css';
 
+import { stripEntryParams } from './core/entry';
 import { buildBundleFromFiles, ensureHandleReadable, type DocumentBundle } from './core/files';
 import {
   clearSessionBundle,
@@ -35,6 +36,11 @@ async function restoreBundle(docId: string): Promise<DocumentBundle | null> {
 
 async function init(): Promise<void> {
   applyPrefsToDocument();
+  // 地址里的主题、语言参数已经存进偏好，从地址里去掉
+  const cleanHref = stripEntryParams(window.location.href);
+  if (cleanHref !== window.location.href) {
+    window.history.replaceState(window.history.state, '', cleanHref);
+  }
   state.recentDocs = await listRecentDocs();
   bindGlobalEvents();
 

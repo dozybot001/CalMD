@@ -38,7 +38,7 @@ npm test           # run the tests
 
 - **Full-screen reading**: press `F` to go full screen; the header fades out as you scroll down.
 - **Local files and folders**: drag in or pick a `.md` file, paste with `Cmd/Ctrl + V` or `V`, or open a folder so relative images and links between documents work. In Chromium-based browsers a saved file reloads in place and keeps your scroll position (`R` reloads by hand).
-- **Paper themes and layout**: four color themes (`1`–`4`, `D` switches day and night), serif, sans-serif or monospace text (`Y`), five column widths (`W`) and three line spacings (`L`).
+- **Paper themes and layout**: four color themes (`1`–`4`, `D` switches day and night), serif, sans-serif or monospace text (`Y`), five column widths (`W`) and three line spacings (`L`). A link can set the brightness and language too: add `?theme=light` or `?theme=dark`, and `?lang=en` or `?lang=zh`, to the address.
 - **Single-key controls**: `J`/`K` scroll, `N`/`P` jump between sections, `G`/`Shift+G` go to the start or end, `,`/`.` switch documents in a folder; `?` lists every shortcut.
 - **Focus mode**: `S` dims the paragraphs around the one you are reading.
 - **Contents on demand**: a thin progress line at the top, the outline on `T` and the folder's documents on `B`.
@@ -52,7 +52,9 @@ npm test           # run the tests
 
 ## Where your data goes
 
-CalMD has no accounts and no server. Documents are parsed and sanitized with DOMPurify in your browser. Preferences, the recent-documents list and the document you have open are kept in this browser's storage (localStorage and IndexedDB), so a refresh brings you back to where you were. For a folder, that copy includes its Markdown files and the images they use, up to 64 MB; it is removed when you go back to the home page or open something else. Nothing is uploaded.
+CalMD has no accounts and no server. Documents are parsed and sanitized with DOMPurify in your browser. Preferences, the recent-documents list and the document you have open are kept in this browser's storage (localStorage and IndexedDB), so a refresh brings you back to where you were. For a folder, that copy includes its Markdown files and images, up to 64 MB; it is removed when you go back to the home page or open something else. Nothing is uploaded.
+
+The full texts are the [Privacy Policy](docs/legal/privacy.en.md) and the [Terms of Service](docs/legal/terms.en.md); both also open from About CalMD inside the app.
 
 ## Contributing
 

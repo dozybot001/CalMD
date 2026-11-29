@@ -53,7 +53,10 @@ export function cancelChromeHide(): void {
 
 /** 弹窗打开时锁住背景页面的滚动 */
 export function syncScrollLock(): void {
-  document.documentElement.classList.toggle('has-modal', state.pasteOpen || state.shortcutsOpen);
+  document.documentElement.classList.toggle(
+    'has-modal',
+    state.pasteOpen || state.shortcutsOpen || state.aboutOpen,
+  );
 }
 
 export function syncEdgeFocusBlocks(ratio: number): void {

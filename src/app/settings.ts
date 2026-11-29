@@ -1,5 +1,6 @@
-// 排版浮层：主题、字体、字号、版心、行距、专注与语言
+// 排版浮层：主题、字体、字号、版心、行距、专注、语言与关于入口
 import type { FontId, LineHeightId, MeasureId, ThemeId } from '../core/storage';
+import { setAboutOpen } from './about';
 import { setChromeVisible, showToast } from './chrome';
 import { rerenderActiveDocument } from './document';
 import { focusBack, focusInto, rememberFocus } from './focus';
@@ -185,6 +186,13 @@ export function renderSettingsHtml(): string {
         <button type="button" class="seg-btn ${p.lang === 'en' ? 'is-active' : ''}" data-set-lang="en" lang="en" aria-pressed="${p.lang === 'en'}">English</button>
       </div>
     </div>
+
+    <div class="setting-group">
+      <button type="button" class="about-row" id="btn-open-about">
+        <span>${m.aboutTitle}</span>
+        ${ICONS.chevron}
+      </button>
+    </div>
   `;
 }
 
@@ -260,6 +268,12 @@ export function bindSettingsEvents(): void {
       applyPrefsToDocument();
       rerenderActiveDocument();
     });
+  });
+
+  // 先收起排版浮层，焦点回到打开它之前的控件；关于弹窗关掉后也回到那里
+  pop.querySelector('#btn-open-about')?.addEventListener('click', () => {
+    setSettingsOpen(false);
+    setAboutOpen(true);
   });
 }
 

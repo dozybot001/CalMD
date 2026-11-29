@@ -2,6 +2,7 @@
 import { ensureHandleReadable, isMarkdownFileName } from '../core/files';
 import { clearRecentDocs } from '../core/storage';
 import { getSampleDoc } from '../core/sample';
+import { bindAboutEvents, setAboutOpen } from './about';
 import { cancelChromeHide, scheduleChromeHide, setChromeVisible, showToast, toggleFullscreen } from './chrome';
 import {
   goHome,
@@ -25,7 +26,7 @@ import {
   submitPasteModal,
 } from './overlays';
 import { applyTheme, bindSettingsEvents, setSettingsOpen, toggleFocusMode } from './settings';
-import { THEME_ORDER, applyPrefsToDocument, state, t } from './state';
+import { THEME_ORDER, applyPrefsToDocument, state, t, type AboutView } from './state';
 import { renderApp } from './views';
 
 export function bindLandingEvents(): void {
@@ -64,6 +65,13 @@ export function bindLandingEvents(): void {
   document.getElementById('btn-cycle-theme')?.addEventListener('click', () => {
     const next = THEME_ORDER[(THEME_ORDER.indexOf(state.prefs.theme) + 1) % THEME_ORDER.length];
     applyTheme(next, false);
+  });
+
+  document.getElementById('btn-about')?.addEventListener('click', () => setAboutOpen(true));
+
+  // 首次使用时不必先进关于页，首页底部直接打开隐私政策和用户协议
+  document.querySelectorAll<HTMLButtonElement>('[data-open-legal]').forEach((btn) => {
+    btn.addEventListener('click', () => setAboutOpen(true, btn.dataset.openLegal as AboutView));
   });
 
   document.getElementById('btn-clear-recent')?.addEventListener('click', async () => {
@@ -281,6 +289,8 @@ export function bindSharedEvents(): void {
   document.getElementById('shortcuts-modal')?.addEventListener('click', (e) => {
     if (e.target === e.currentTarget) setShortcutsOpen(false);
   });
+
+  bindAboutEvents();
 
   document.getElementById('calmd-lightbox')?.addEventListener('click', closeLightbox);
 }

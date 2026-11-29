@@ -1,5 +1,6 @@
 // 首页与阅读页的整体渲染
 import type { Frontmatter } from '../core/markdown';
+import { renderAboutModalHtml } from './about';
 import { syncScrollLock } from './chrome';
 import { bindLandingEvents, bindReaderEvents, bindSharedEvents } from './events';
 import { rememberFocus } from './focus';
@@ -72,6 +73,8 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
         </div>
       </div>
     </div>
+
+    ${renderAboutModalHtml()}
 
     <div id="calmd-lightbox" class="lightbox" aria-hidden="true">
       <img id="calmd-lightbox-img" alt="" />
@@ -149,8 +152,18 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
               ${ICONS.globe}
               <span>${state.prefs.lang === 'zh' ? 'EN' : '中文'}</span>
             </button>
+            <button type="button" class="pill-btn" id="btn-about">
+              ${ICONS.info}
+              <span>${m.aboutTitle}</span>
+            </button>
           </div>
-          <p class="landing-privacy">${m.privacyNote}</p>
+          <p class="landing-privacy">
+            <span>${m.privacyNote}</span>
+            <span class="landing-legal">
+              <button type="button" class="legal-link" data-open-legal="privacy">${m.privacyPolicy}</button>
+              <button type="button" class="legal-link" data-open-legal="terms">${m.termsOfService}</button>
+            </span>
+          </p>
         </footer>
       </main>
       ${sharedOverlays}

@@ -235,3 +235,33 @@
 .toggle-row.is-active .toggle-pill::after {
   transform: translateX(14px);
 }
+
+/* 关于入口：浮层最后一行 */
+.about-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.83rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.about-row:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.about-row svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}

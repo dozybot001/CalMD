@@ -1,5 +1,6 @@
 // 全局事件：滚动、全屏、拖拽导入、剪贴板粘贴与单键快捷键
 import { extractFilesFromDataTransfer } from '../core/files';
+import { setAboutOpen } from './about';
 import {
   cancelChromeHide,
   setChromeVisible,
@@ -132,7 +133,7 @@ export function bindGlobalEvents(): void {
 
   // 首页直接 Cmd/Ctrl + V 粘贴 Markdown 开始阅读
   window.addEventListener('paste', (e) => {
-    if (state.view !== 'landing' || state.pasteOpen) return;
+    if (state.view !== 'landing' || state.pasteOpen || state.aboutOpen) return;
     const activeTag = (document.activeElement?.tagName || '').toLowerCase();
     if (activeTag === 'textarea' || activeTag === 'input') return;
     const text = e.clipboardData?.getData('text/plain')?.trim();
@@ -170,6 +171,8 @@ export function bindGlobalEvents(): void {
       const lb = document.getElementById('calmd-lightbox');
       if (lb?.classList.contains('is-open')) {
         closeLightbox();
+      } else if (state.aboutOpen) {
+        setAboutOpen(false);
       } else if (state.shortcutsOpen) {
         setShortcutsOpen(false);
       } else if (state.pasteOpen) {
@@ -190,7 +193,7 @@ export function bindGlobalEvents(): void {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
 
     // 弹窗打开时只允许 ? 关闭快捷键弹窗
-    if (state.pasteOpen) return;
+    if (state.pasteOpen || state.aboutOpen) return;
     if (state.shortcutsOpen) {
       if (e.key === '?' || (e.shiftKey && e.key === '/')) {
         e.preventDefault();

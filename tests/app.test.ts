@@ -2,6 +2,7 @@
 // 应用是带模块级状态的单例，下面的用例按顺序共用同一个页面。
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { watchScrollRegions } from '../src/app/focus';
+import { getLegalDoc, type LegalDocId } from '../src/core/legal';
 
 // jsdom 没有布局能力，图表渲染另在真实浏览器里核对
 vi.mock('../src/core/mermaid', () => ({
@@ -70,6 +71,75 @@ describe('app shell', () => {
     expect(document.querySelector('.landing-tagline')?.textContent).not.toBe(tagline);
     byId('btn-toggle-lang').click();
     expect(document.documentElement.lang).toBe(before);
+  });
+
+  it('opens About from the landing page and hands focus back when it closes', () => {
+    byId('btn-about').focus();
+    byId('btn-about').click();
+    expect(isOpen('about-modal')).toBe(true);
+    expect(document.activeElement).toBe(byId('close-about-modal'));
+    expect(document.documentElement.classList.contains('has-modal')).toBe(true);
+
+    const modal = byId('about-modal');
+    expect(byId('about-modal-title').textContent).toBe(byId('btn-about').textContent?.trim());
+    expect(modal.querySelector('.about-version')?.textContent).toContain(__APP_VERSION__);
+    expect(__APP_VERSION__).toMatch(/^\d+\.\d+\.\d+/);
+    // 简介的第一句就是首页那句一句话定义
+    const tagline = document.querySelector('.landing-tagline')?.textContent ?? '';
+    expect(modal.querySelector('.about-text p')?.textContent?.startsWith(tagline)).toBe(true);
+    expect(modal.querySelector('.publisher')?.getAttribute('href')).toBe('https://tenonai.cn/');
+    expect(modal.querySelector('.publisher')?.getAttribute('aria-label')).toMatch(/Tenon AI$/);
+    expect(modal.querySelector('a[href^="mailto:support@tenonai.cn"]')).not.toBeNull();
+
+    // 弹窗开着时单键不生效
+    const theme = document.documentElement.dataset.theme;
+    press('d');
+    expect(document.documentElement.dataset.theme).toBe(theme);
+
+    press('Escape');
+    expect(isOpen('about-modal')).toBe(false);
+    expect(document.activeElement).toBe(byId('btn-about'));
+    expect(document.documentElement.classList.contains('has-modal')).toBe(false);
+  });
+
+  it('shows the privacy policy and the terms in the interface language', () => {
+    const lang = (): 'zh' | 'en' => (document.documentElement.lang.startsWith('zh') ? 'zh' : 'en');
+    const heading = (id: LegalDocId): string => getLegalDoc(id, lang()).match(/^#\s+(.+)$/m)?.[1] ?? '';
+    const entry = (id: LegalDocId): HTMLButtonElement => {
+      const btn = document.querySelector<HTMLButtonElement>(`[data-open-legal="${id}"]`);
+      if (!btn) throw new Error(`${id} entry not found`);
+      return btn;
+    };
+    const shown = (): string => document.querySelector('#about-body h1')?.textContent ?? '';
+
+    entry('privacy').focus();
+    entry('privacy').click();
+    expect(isOpen('about-modal')).toBe(true);
+    expect(shown()).toBe(heading('privacy'));
+    expect(document.activeElement).toBe(byId('about-body'));
+    expect(document.querySelector('#about-body [id]')).toBeNull();
+
+    // 回到关于页，再从关于页打开用户协议
+    byId('about-back').click();
+    expect(document.querySelector('#about-body .about')).not.toBeNull();
+    const termsLink = (): HTMLElement | null =>
+      document.querySelector<HTMLElement>('#about-modal [data-about-view="terms"]');
+    termsLink()?.click();
+    expect(shown()).toBe(heading('terms'));
+    byId('about-back').click();
+    expect(document.activeElement).toBe(termsLink());
+
+    press('Escape');
+    expect(isOpen('about-modal')).toBe(false);
+    expect(document.activeElement).toBe(entry('privacy'));
+
+    const first = heading('terms');
+    byId('btn-toggle-lang').click();
+    entry('terms').click();
+    expect(shown()).toBe(heading('terms'));
+    expect(shown()).not.toBe(first);
+    press('Escape');
+    byId('btn-toggle-lang').click();
   });
 
   it('opens the sample document in the reader with a table of contents', async () => {
@@ -183,6 +253,22 @@ describe('app shell', () => {
     expect(isOpen('shortcuts-modal')).toBe(false);
     expect(document.activeElement).toBe(byId('btn-shortcuts'));
     expect(document.documentElement.classList.contains('has-modal')).toBe(false);
+  });
+
+  it('opens About from the appearance popover and folds the popover away', () => {
+    press('a');
+    byId('btn-open-about').focus();
+    byId('btn-open-about').click();
+    expect(isOpen('about-modal')).toBe(true);
+    expect(isOpen('settings-popover')).toBe(false);
+    expect(document.activeElement).toBe(byId('close-about-modal'));
+
+    // 弹窗开着时不会误触返回首页
+    press('h');
+    expect(document.getElementById('reader-article')).not.toBeNull();
+
+    byId('close-about-modal').click();
+    expect(isOpen('about-modal')).toBe(false);
   });
 
   it('returns to the landing page with H', () => {

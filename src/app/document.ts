@@ -261,6 +261,7 @@ export async function openDocument(
   }
   state.pasteOpen = false;
   state.shortcutsOpen = false;
+  state.aboutOpen = false;
   state.lastScrollY = 0;
 
   const m = t();

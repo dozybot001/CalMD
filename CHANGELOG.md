@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+
+- **About CalMD**: A dialog with the version and build number, a short description, the publisher, and links to the website, feedback by email and the source code. It opens from the bottom of the landing page and from the appearance panel while reading.
+- **Privacy Policy and Terms of Service**: Both texts open inside the About dialog in the interface language, so the document being read stays where it is. The same texts are in `docs/legal/`.
+- **Theme and language from a link**: `?theme=light` or `?theme=dark` and `?lang=en` or `?lang=zh` in the address set the brightness and the interface language. The choice is saved like any other preference and then removed from the address.
+- **Link preview and home-screen icon**: Shared links show the CalMD logo with the title and description, and adding the page to a phone's home screen uses the CalMD icon.
+
 ### Changed
 
 - **The whole landing page is the drop area**: The dashed frame now runs around the whole window instead of a box in the middle, and it lights up in place while a file is dragged over any part of the page. The brand, the import buttons, recent documents and the notes are centred on one axis and toned down, so the drop prompt is the one thing that stands out.

@@ -1,5 +1,7 @@
 // 应用状态、阅读偏好常量与文案读取
+import { applyEntryParams, readEntryParams } from '../core/entry';
 import { dictionaries, type Messages } from '../core/i18n';
+import type { LegalDocId } from '../core/legal';
 import type { TocItem } from '../core/markdown';
 import type { DocumentBundle, LocalDoc } from '../core/files';
 import {
@@ -32,6 +34,9 @@ export const LINE_HEIGHT_MAP: Record<LineHeightId, number> = {
 export const FONT_ORDER: FontId[] = ['serif', 'sans', 'mono'];
 export const THEME_ORDER: ThemeId[] = ['paper', 'sepia', 'mist', 'ink'];
 
+/** 关于弹窗里显示的内容：关于页本身，或一份协议全文 */
+export type AboutView = 'about' | LegalDocId;
+
 export interface AppState {
   prefs: ReaderPrefs;
   view: 'landing' | 'reader';
@@ -44,6 +49,8 @@ export interface AppState {
   settingsOpen: boolean;
   pasteOpen: boolean;
   shortcutsOpen: boolean;
+  aboutOpen: boolean;
+  aboutView: AboutView;
   chromeHidden: boolean;
   isFullscreen: boolean;
   lastScrollY: number;
@@ -54,7 +61,8 @@ export interface AppState {
   lastDarkTheme: ThemeId;
 }
 
-const initialPrefs = loadPrefs();
+// 地址里带了合法的主题、语言参数时，以它为准并存下来
+const initialPrefs = applyEntryParams(loadPrefs(), readEntryParams(window.location.search));
 export const state: AppState = {
   prefs: initialPrefs,
   view: 'landing',
@@ -67,6 +75,8 @@ export const state: AppState = {
   settingsOpen: false,
   pasteOpen: false,
   shortcutsOpen: false,
+  aboutOpen: false,
+  aboutView: 'about',
   chromeHidden: false,
   isFullscreen: false,
   lastScrollY: 0,

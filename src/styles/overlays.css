@@ -82,6 +82,18 @@
   flex-shrink: 0;
 }
 
+/* 标题栏左侧：返回按钮（有的话）和标题 */
+.modal-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.modal-heading .icon-btn {
+  margin: -0.3rem 0 -0.3rem -0.45rem;
+}
+
 .modal-title {
   margin: 0;
   font-size: 0.96rem;
@@ -94,6 +106,11 @@
   padding: 1rem 1.15rem;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* 正文区贴着弹窗边缘，焦点框画在里面才不会被裁掉 */
+.modal-body:focus-visible {
+  outline-offset: -2px;
 }
 
 .paste-body {
@@ -176,6 +193,136 @@ kbd {
   border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
+}
+
+/* 关于页：标志、版本、简介、出品方和几个入口，居中排成一列 */
+.about {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.2rem 0.4rem 0.6rem;
+  text-align: center;
+}
+
+.about-version {
+  margin: 0.55rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.about-text {
+  max-width: 30rem;
+  margin-top: 1.4rem;
+  font-size: 0.9rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+.about-text p {
+  margin: 0 0 0.7em;
+}
+
+.about-text p:last-child {
+  margin-bottom: 0;
+}
+
+/* 出品方标识：T 边长 20px，文字是它的 0.75 倍、字重 600，T 和文字间距是它的 0.3 倍 */
+.publisher {
+  display: inline-flex;
+  align-items: center;
+  gap: 1em;
+  margin-top: 1.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.publisher:hover {
+  background: var(--surface);
+}
+
+.publisher-label {
+  color: var(--text-secondary);
+}
+
+.publisher-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.tenon-mark {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.7rem;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.84rem;
+}
+
+.about-links a,
+.about-link-btn {
+  display: inline-block;
+  padding: 0.3rem 0.4rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font-size: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.about-links a:hover,
+.about-link-btn:hover {
+  background: var(--accent-soft);
+}
+
+.about-email {
+  margin-left: 0.45em;
+}
+
+/* 协议全文：沿用正文排版，字号随阅读字号等比缩小，标题收到弹窗的尺度 */
+.prose.legal-prose {
+  padding: 0.2rem 0.15rem 0.5rem;
+  font-size: calc(var(--reader-size) * 0.86);
+  line-height: 1.75;
+}
+
+.prose.legal-prose h1 {
+  margin: 0 0 0.6em;
+  padding-bottom: 0;
+  border-bottom: none;
+  font-size: 1.32em;
+}
+
+.prose.legal-prose h2 {
+  margin: 1.7em 0 0.5em;
+  font-size: 1.06em;
+}
+
+.prose.legal-prose p,
+.prose.legal-prose ul {
+  margin-bottom: 0.9em;
+}
+
+/* 专注聚光只作用于正在读的文档 */
+body.focus-mode .legal-prose > * {
+  opacity: 1;
 }
 
 .lightbox {
