@@ -2,14 +2,33 @@
 
 ## Unreleased
 
-- **Security**: Updated KaTeX, Mermaid and DOMPurify to releases with no known advisories. Diagrams keep the same flat look. Building from source now needs Node.js 22.12 or later.
-- **CommonMark / GFM fidelity**: Disabled `typographer` auto-replacements (preventing mutations like `Q3(c)` -> `Q3©` and altered quotes), fixed frontmatter parsing not to swallow prose between `---` horizontal rules, improved AST-based heading/TOC extraction (preserving underscores and stripping raw link syntax), unified indented and fenced code blocks without fabricated `text` labels, fixed loose/nested task lists, strict GFM alert parsing, natural table header wrapping, inline vs. standalone image display, relative `.md` link navigation inside folder bundles, and hardened `DOMPurify` against raw `<button>`/`<input>` controls.
-- **Quieter icon-first UI**: Replaced text-heavy reader bar and code copy controls with crisp SVG icons (floating hover-reveal copy icon on code blocks, icon-only reader chrome, icon + label landing actions and drawer tabs).
-- **Editorial typography without console stripes**: Replaced legacy left-bar card styles on GitHub callouts (now subtle soft surfaces with 1px hairline border + semantic icons), active TOC items (soft highlight pill), and body blockquotes (pure transparent book-style indentation with a whisper-thin neutral hairline).
+## 0.2.0 — 2026-11-29
+
+### Added
+
 - **Full single-key keyboard control**: Added complete single-key navigation and reading controls (`J`/`K` smooth scroll, `N`/`P` next/prev heading, `G`/`Shift+G` top/bottom, `,`/`.` prev/next folder doc, `W`/`L`/`Y` width/spacing/font, `D` day/dark toggle, `B` file list, `M` header toggle, `H` home, `V` paste, `Shift+O` folder) with input-focus and modifier-key guards.
-- **More line-width steps & number-free line spacing**: Expanded line width to 5 visual levels (Compact, Narrow, Book, Wide, Full — up to `1200px` for dense tables) and replaced raw line-height decimals with icon + label presets (Tight / Normal / Relaxed).
 - **Live local document hot-reload, session restore & zero-flash dark boot**: Uses the browser File System Access API (`showOpenFilePicker`, `showDirectoryPicker`, drag-and-drop `getAsFileSystemHandle`) with `FileSystemObserver` / lightweight foreground checks to hot-reload edited local `.md` files in place while preserving scroll position (`R` for manual reload or clicking the live status indicator to re-authorize after refresh), persists the active reading session and scroll position across page refreshes via IndexedDB + `sessionStorage`, and eliminated light-theme flash when refreshing in dark themes.
+- **Folders survive a refresh**: A document opened from a folder comes back after a refresh with its images, links to other documents and the file list. The folder's Markdown files and images are kept in this browser's IndexedDB (up to 64 MB) until you go back to the home page or open something else.
+- **Keyboard and screen-reader access**: Every control shows a focus ring and can be reached with `Tab`. Opening the contents drawer, the appearance panel or a dialog moves focus into it and closing hands focus back; `Tab` stays inside an open dialog; the hidden header reappears when focus lands on it. Images can be enlarged with `Enter` or `Space`, and code blocks, tables, formulas and diagrams wider than the column can be focused and scrolled with the arrow keys. Buttons, tabs and the focus-mode switch announce their state, and their labels follow the interface language.
+- **Reduced motion**: Transitions and smooth scrolling are turned off when the system asks for reduced motion.
+
+### Changed
+
+- **Quieter icon-first UI**: Replaced text-heavy reader bar and code copy controls with crisp SVG icons (floating copy icon on code blocks, icon-only reader chrome, icon + label landing actions and drawer tabs).
+- **Editorial typography without console stripes**: Replaced legacy left-bar card styles on GitHub callouts (now subtle soft surfaces with 1px hairline border + semantic icons), active TOC items (soft highlight pill), and body blockquotes (pure transparent book-style indentation with a whisper-thin neutral hairline).
+- **More line-width steps & number-free line spacing**: Expanded line width to 5 visual levels (Compact, Narrow, Book, Wide, Full — up to `1200px` for dense tables) and replaced raw line-height decimals with icon + label presets (Tight / Normal / Relaxed).
 - **Refined reading details**: Unified table font inheritance with body typography, replaced disabled native task-list checkboxes with optically centered custom checkboxes matching the active theme, softened CJK punctuation opacity, and redesigned `「」`/`『』` corner brackets with low-noise geometric strokes while preserving original copyable text.
+- **Readable secondary text and controls**: Muted text, code comments and code language labels now meet a 4.5:1 contrast ratio in all four themes, and the code copy icon is easier to see before you hover. The paste box, the focus-mode switch and task checkboxes have stronger outlines, and a selected icon-only button carries a small bar so the selection does not rely on tint alone.
+- **Steadier dialogs**: Dialogs keep one height and scroll inside, with a fade at the bottom while there is more to read; the page behind no longer scrolls. The paste box grows with its content.
+
+### Fixed
+
+- **Appearance panel stays open**: Choosing a theme, font, width or spacing, toggling focus mode or switching language no longer closes the panel.
+- **CommonMark / GFM fidelity**: Disabled `typographer` auto-replacements (preventing mutations like `Q3(c)` -> `Q3©` and altered quotes), fixed frontmatter parsing not to swallow prose between `---` horizontal rules, improved AST-based heading/TOC extraction (preserving underscores and stripping raw link syntax), unified indented and fenced code blocks without fabricated `text` labels, fixed loose/nested task lists, strict GFM alert parsing, natural table header wrapping, inline vs. standalone image display, relative `.md` link navigation inside folder bundles, and hardened `DOMPurify` against raw `<button>`/`<input>` controls.
+
+### Security
+
+- **Dependency updates**: Updated KaTeX, Mermaid and DOMPurify to releases with no known advisories. Diagrams keep the same flat look. Building from source now needs Node.js 22.12 or later.
 
 ## 0.1.0 — 2026-11-19
 

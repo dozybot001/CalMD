@@ -7,7 +7,8 @@
 <p align="center">A calm, browser-based Markdown reader built for full-screen reading</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.0-476A5B" alt="Version 0.1.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.2.0-476A5B" alt="Version 0.2.0"></a>
+  <a href="https://github.com/dozybot001/CalMD/actions/workflows/ci.yml"><img src="https://github.com/dozybot001/CalMD/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/dozybot001/CalMD" alt="License"></a>
 </p>
 
@@ -41,6 +42,7 @@ npm test           # run the tests
 - **Single-key controls**: `J`/`K` scroll, `N`/`P` jump between sections, `G`/`Shift+G` go to the start or end, `,`/`.` switch documents in a folder; `?` lists every shortcut.
 - **Focus mode**: `S` dims the paragraphs around the one you are reading.
 - **Contents on demand**: a thin progress line at the top, the outline on `T` and the folder's documents on `B`.
+- **Keyboard and screen readers**: every control can be reached with `Tab` and shows a focus ring, dialogs keep focus inside and hand it back when closed, and buttons, switches and panels announce their state. Text meets WCAG AA contrast in all four themes, and motion is reduced when the system asks for it.
 - **Faithful CommonMark and GFM**: tables, task lists, GitHub alerts, front matter, code copy buttons, KaTeX math, Mermaid diagrams on demand and image zoom, without changing what the source says.
 
 ## Documentation
@@ -50,7 +52,7 @@ npm test           # run the tests
 
 ## Where your data goes
 
-CalMD has no accounts and no server. Documents are parsed and sanitized with DOMPurify in your browser; preferences and the recent-documents list are kept in this browser's storage (localStorage and IndexedDB). Nothing is uploaded.
+CalMD has no accounts and no server. Documents are parsed and sanitized with DOMPurify in your browser. Preferences, the recent-documents list and the document you have open are kept in this browser's storage (localStorage and IndexedDB), so a refresh brings you back to where you were. For a folder, that copy includes its Markdown files and the images they use, up to 64 MB; it is removed when you go back to the home page or open something else. Nothing is uploaded.
 
 ## Contributing
 

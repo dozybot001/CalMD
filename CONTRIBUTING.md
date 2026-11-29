@@ -37,6 +37,7 @@ public/            Static files, including the CalMD logo
 
 - Run `npm test` and `npm run build` and make sure both pass. Add tests for new behaviour.
 - Follow [AGENTS.md](AGENTS.md) (in Chinese). Interface text goes in both languages in `src/core/i18n.ts`. Check layout changes at widths from 375 to 1600 px.
+- For interface changes, make sure every control can be reached with the keyboard and shows a focus ring, and that text keeps a 4.5:1 contrast ratio in all four themes. CI runs the tests and the build on every pull request.
 - Update `README.md` and `README.zh-CN.md` together.
 - For a change users can see, add a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md). Maintainers set the version when they release.
 
@@ -77,6 +78,7 @@ public/            静态文件，含 CalMD 标志
 
 - 运行 `npm test` 和 `npm run build`，都要通过；新行为要补测试。
 - 按 [AGENTS.md](AGENTS.md) 的约定写代码。界面文字在 `src/core/i18n.ts` 里中英两份都改；改布局后在 375 到 1600 像素宽度下检查。
+- 改了界面的，确认每个控件都能用键盘走到并显示焦点框，四套主题下文字对比度不低于 4.5:1。每个 PR 都会自动跑测试和构建。
 - 两份 README 一起改。
 - 用户看得到的变化，在 [CHANGELOG.md](CHANGELOG.md) 的 `Unreleased` 下加一条，版本号由维护者发布时改。
 

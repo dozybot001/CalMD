@@ -7,7 +7,8 @@
 <p align="center">纯粹、安静的浏览器端 Markdown 阅读器，一切特性服务于全屏沉浸式阅读</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.0-476A5B" alt="版本 0.1.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.2.0-476A5B" alt="版本 0.2.0"></a>
+  <a href="https://github.com/dozybot001/CalMD/actions/workflows/ci.yml"><img src="https://github.com/dozybot001/CalMD/actions/workflows/ci.yml/badge.svg" alt="自动测试状态"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/dozybot001/CalMD" alt="许可证"></a>
 </p>
 
@@ -41,6 +42,7 @@ npm test           # 运行测试
 - **单键操作**：`J`/`K` 滚动，`N`/`P` 跳章节，`G`/`Shift+G` 到开头或结尾，`,`/`.` 切换文件夹里的文档；按 `?` 查看全部快捷键。
 - **段落聚焦**：按 `S` 柔化当前段落上下的内容。
 - **按需唤出的目录与进度**：顶部一条细的阅读进度线，按 `T` 唤出目录，按 `B` 唤出文件夹文档栏。
+- **键盘与读屏**：所有控件都能用 `Tab` 走到并显示焦点框，弹窗打开时焦点留在弹窗里、关掉后回到原处，按钮、开关和面板会报出自己的状态。四套主题的文字对比度都达到 WCAG AA，系统开了「减少动态效果」时不做动画。
 - **忠实的 CommonMark 与 GFM**：表格、任务清单、GitHub 提示框、Frontmatter、代码复制按钮、KaTeX 公式、按需渲染的 Mermaid 图表和图片放大，不改动原文的内容。
 
 ## 文档
@@ -50,7 +52,7 @@ npm test           # 运行测试
 
 ## 数据去向
 
-CalMD 没有账号，也没有服务器。文档在你的浏览器里解析，并用 DOMPurify 净化；偏好和最近阅读记录存在这个浏览器的本地存储里（localStorage 和 IndexedDB）。不上传任何内容。
+CalMD 没有账号，也没有服务器。文档在你的浏览器里解析，并用 DOMPurify 净化。偏好、最近阅读记录和正在读的文档存在这个浏览器的本地存储里（localStorage 和 IndexedDB），刷新页面后能回到原处。打开的是文件夹时，这份副本包括里面的 Markdown 文件和用到的图片，最多 64 MB；回到首页或打开别的文档时会清掉。不上传任何内容。
 
 ## 参与贡献
 
