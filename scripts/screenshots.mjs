@@ -22,7 +22,7 @@ const DOCS = {
 // 浅色用默认的素纸，深色用四套里最暗的静夜
 const THEMES = { light: 'paper', dark: 'ink' };
 // 画面：reader 是 README 的首图，其余各配产品介绍页上的一条主张。
-// prepare 在文档打开后把页面摆成要拍的样子。
+// prefs 是打开文档前写入的偏好，prepare 在文档打开后把页面摆成要拍的样子。
 const SCENES = {
   // 首屏：顶栏、标题、公式、代码和图表
   reader: {},
@@ -50,6 +50,11 @@ const SCENES = {
       await app.key('?');
       await app.waitFor(`document.getElementById('shortcuts-modal').classList.contains('is-open')`, 'the shortcuts dialog');
     },
+  },
+  // 段落聚光：正在读的那一块保持清晰，上下文淡下去
+  focus: {
+    prefs: { focusMode: true },
+    prepare: (app) => app.scrollTo('h2:nth-of-type(1)', 250),
   },
 };
 
@@ -145,7 +150,7 @@ async function shoot(page, appUrl, { lang, theme, file, scene, output }) {
   await page('Storage.clearDataForOrigin', { origin: new URL(appUrl).origin, storageTypes: 'all' });
   await page('Page.navigate', { url: appUrl });
   await waitFor(`!!document.getElementById('input-file')`, 'the landing page');
-  const prefs = JSON.stringify({ theme, lang });
+  const prefs = JSON.stringify({ theme, lang, ...scene.prefs });
   await evaluate(`localStorage.setItem('calmd.prefs.v1', ${JSON.stringify(prefs)})`);
   await page('Page.reload');
   await waitFor(

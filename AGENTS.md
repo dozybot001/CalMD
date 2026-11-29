@@ -16,7 +16,7 @@
 - `src/app/`：界面层。`state.ts`（状态与偏好）、`icons.ts`、`chrome.ts`（顶栏隐藏、进度、全屏、Toast）、`document.ts`（打开、热重载、导入）、`views.ts`（首页与阅读页渲染）、`settings.ts`（排版浮层）、`overlays.ts`（抽屉与弹窗）、`events.ts`（点击绑定）、`keyboard.ts`（全局事件与快捷键）、`focus.ts`（键盘焦点：浮层开关时移交、弹窗内循环 Tab、横向滚动块可聚焦）、`position.ts`（阅读位置：记住视口顶端所在的块，刷新或重绘后按块还原）、`about.ts`（关于弹窗：版本与构建号、出品方、反馈，隐私政策和用户协议在弹窗里打开）。
 - `src/main.ts`：入口，引入样式、应用入口参数、恢复上次会话。
 - `docs/legal/`：隐私政策和用户协议的中英文本，应用直接打包这里的文件，改文本只改这一处。
-- `docs/assets/`：标志和截图。截图按画面命名 `calmd-<画面>-<zh|en>-<light|dark>.png`，每个画面四张：`reader`（README 首图）、`immersive`（顶栏退场后的正文）、`landing`（首页）、`technical`（代码、公式和表格）、`shortcuts`（快捷键弹窗），后四个给产品介绍页用。
+- `docs/assets/`：标志和截图。截图按画面命名 `calmd-<画面>-<zh|en>-<light|dark>.png`，每个画面四张：`reader`（README 首图）、`immersive`（顶栏退场后的正文）、`landing`（首页）、`technical`（代码、公式和表格）、`shortcuts`（快捷键弹窗）、`focus`（段落聚光），后五个给产品介绍页用。
 - `public/`：网站图标 `favicon.svg`、主屏图标 `apple-touch-icon.png`、链接预览图 `og-image.png`。
 - `scripts/`：`screenshots.mjs` 用本机的 Chrome 重拍截图，`demo.zh-CN.md` 和 `demo.en.md` 是截图里的演示文档。
 - `tests/`：核心渲染、安全净化与路径解析单元测试（`markdown.test.ts`），界面层冒烟测试（`app.test.ts`），刷新后还原文件夹会话的测试（`session.test.ts`），阅读位置记录与还原的测试（`position.test.ts`），入口参数的测试（`entry.test.ts`），图表排版画布的测试（`mermaid.test.ts`）。
