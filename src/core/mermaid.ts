@@ -31,13 +31,22 @@ export async function renderMermaidBlocks(
       sourceStore.get(el) || el.querySelector('.mermaid-fallback')?.textContent?.trim();
     if (!source) continue;
     sourceStore.set(el, source);
+    // Mermaid 排版时要量文字宽度。让它在图表块里的隐形画布上量，用的就是最后显示的字体和可用宽度；
+    // 默认挂在 body 上量，用的是界面字体，正文换成衬线或等宽后标签会被裁掉一截。
+    const stage = document.createElement('div');
+    stage.className = 'mermaid-stage';
+    stage.setAttribute('aria-hidden', 'true');
+    el.appendChild(stage);
     try {
       const id = `calmd-diagram-${++renderCounter}`;
-      const { svg } = await mermaidModule.render(id, source);
+      const { svg } = await mermaidModule.render(id, source, stage);
       el.innerHTML = svg;
       el.classList.add('is-rendered');
     } catch {
       el.classList.add('is-error');
+    } finally {
+      // 画错时 Mermaid 会把报错图留在画布里，连画布一起清掉，页面上只保留原文
+      stage.remove();
     }
   }
 }

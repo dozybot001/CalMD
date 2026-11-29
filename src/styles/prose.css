@@ -672,6 +672,17 @@ body.focus-mode .prose > *:hover {
   overflow-x: auto;
   display: flex;
   justify-content: center;
+  position: relative;
+}
+
+/* 排版图表用的隐形画布：不占位置，左右和图表块的内边距对齐，宽度就是图表能用的宽度 */
+.prose .mermaid-stage {
+  position: absolute;
+  inset: 0 1.25rem auto;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .prose .calmd-mermaid svg {

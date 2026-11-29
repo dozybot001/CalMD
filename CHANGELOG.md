@@ -19,6 +19,10 @@
 
 - **Local-only note**: The Chinese note at the bottom of the landing page no longer says the app never goes online. Images that a document links to by URL are loaded by the browser from their own site; documents are still never uploaded.
 
+- **Diagram labels no longer cut off**: Mermaid diagrams are now laid out with the reading font and the width of the text column. Before, labels were measured with the interface font, so their ends were cut off when the text was set in serif or monospace. Gantt charts are drawn for the column width with text at its normal size, where they used to be drawn for the window width and shrunk to fit.
+
+- **No leftover error graphic**: A diagram with a syntax error still shows its source, and no longer leaves Mermaid's error graphic at the bottom of the page.
+
 ## 0.2.0 — 2026-11-29
 
 ### Added
