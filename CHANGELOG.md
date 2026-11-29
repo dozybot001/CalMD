@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Security**: Updated KaTeX, Mermaid and DOMPurify to releases with no known advisories. Diagrams keep the same flat look. Building from source now needs Node.js 22.12 or later.
 - **CommonMark / GFM fidelity**: Disabled `typographer` auto-replacements (preventing mutations like `Q3(c)` -> `Q3©` and altered quotes), fixed frontmatter parsing not to swallow prose between `---` horizontal rules, improved AST-based heading/TOC extraction (preserving underscores and stripping raw link syntax), unified indented and fenced code blocks without fabricated `text` labels, fixed loose/nested task lists, strict GFM alert parsing, natural table header wrapping, inline vs. standalone image display, relative `.md` link navigation inside folder bundles, and hardened `DOMPurify` against raw `<button>`/`<input>` controls.
 - **Quieter icon-first UI**: Replaced text-heavy reader bar and code copy controls with crisp SVG icons (floating hover-reveal copy icon on code blocks, icon-only reader chrome, icon + label landing actions and drawer tabs).
 - **Editorial typography without console stripes**: Replaced legacy left-bar card styles on GitHub callouts (now subtle soft surfaces with 1px hairline border + semantic icons), active TOC items (soft highlight pill), and body blockquotes (pure transparent book-style indentation with a whisper-thin neutral hairline).

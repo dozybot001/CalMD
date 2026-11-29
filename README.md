@@ -24,7 +24,7 @@ CalMD opens a local `.md` file, or a whole folder, in the browser and shows it a
 
 ## Quick start
 
-Requires Node.js 20 or later.
+Requires Node.js 22.12 or later.
 
 ```bash
 npm install

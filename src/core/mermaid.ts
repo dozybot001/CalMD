@@ -19,6 +19,10 @@ export async function renderMermaidBlocks(
     startOnLoad: false,
     securityLevel: 'strict',
     theme: isDark ? 'dark' : 'neutral',
+    // 保持扁平外观：不用带投影的 neo 风格；流程图和状态图的节点按内容定宽，标签到 200px 才折行
+    look: 'classic',
+    flowchart: { wrappingWidth: 200, minNodeWidth: 0 },
+    state: { wrappingWidth: 200, minNodeWidth: 0 },
     fontFamily: 'inherit',
   });
 

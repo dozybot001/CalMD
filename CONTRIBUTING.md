@@ -15,7 +15,7 @@
 
 ### Development
 
-Requires Node.js 20 or later.
+Requires Node.js 22.12 or later.
 
 ```bash
 npm install
@@ -55,7 +55,7 @@ Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ### 开发
 
-需要 Node.js 20 及以上版本。
+需要 Node.js 22.12 及以上版本。
 
 ```bash
 npm install
