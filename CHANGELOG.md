@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Screenshot script**: `npm run screenshots` now takes five views instead of one — the reader, the page with the header hidden, the landing page, a technical passage with code, a formula and a table, and the shortcuts dialog — each in Chinese and English, light and dark. `npm run screenshots -- landing` retakes a single view. The app itself is unchanged.
+
 ## 0.3.0 — 2026-11-29
 
 ### Added

@@ -1,8 +1,9 @@
 // 重拍 README 和产品介绍页共用的截图：npm run screenshots
 //
-// 用本机的 Chrome（无头）打开开发服务器，载入 scripts/ 下的演示文档，按中文/英文 × 浅色/深色
-// 各拍一张阅读页，写到 docs/assets/calmd-reader-<zh|en>-<light|dark>.png（1280×720 视口、2 倍像素，
-// 即 2560×1440）。字体取自本机，换一台机器拍，字形会有差别；界面改版后四张一起重拍。
+// 用本机的 Chrome（无头）打开开发服务器，载入 scripts/ 下的演示文档，每个画面按中文/英文 × 浅色/深色
+// 各拍一张，写到 docs/assets/calmd-<画面>-<zh|en>-<light|dark>.png（1280×720 视口、2 倍像素，
+// 即 2560×1440）。字体取自本机，换一台机器拍，字形会有差别；界面改版后同一个画面的四张一起重拍。
+// 只拍其中几个画面时把名字跟在后面：npm run screenshots -- reader landing
 // Chrome 不在常见位置时，用环境变量 CHROME_PATH 指给它。
 import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -20,6 +21,37 @@ const DOCS = {
 };
 // 浅色用默认的素纸，深色用四套里最暗的静夜
 const THEMES = { light: 'paper', dark: 'ink' };
+// 画面：reader 是 README 的首图，其余各配产品介绍页上的一条主张。
+// prepare 在文档打开后把页面摆成要拍的样子。
+const SCENES = {
+  // 首屏：顶栏、标题、公式、代码和图表
+  reader: {},
+  // 往下读，顶栏自己退场，页面上只剩正文
+  immersive: {
+    prepare: async (app) => {
+      await app.scrollTo('.callout', 28);
+      await app.waitFor(`document.getElementById('reader-bar').classList.contains('is-hidden')`, 'the header to hide');
+    },
+  },
+  // 首页：整页拖入，文档只在本机浏览器里
+  landing: {
+    prepare: async (app) => {
+      await app.key('h');
+      await app.waitFor(`!document.getElementById('reader-article') && !!document.getElementById('input-file')`, 'the landing page');
+    },
+  },
+  // 技术文档：代码高亮、公式和表格。228 让上方代码块的最后几行整行露出
+  technical: {
+    prepare: (app) => app.scrollTo('h2:nth-of-type(2)', 228),
+  },
+  // 全部快捷键
+  shortcuts: {
+    prepare: async (app) => {
+      await app.key('?');
+      await app.waitFor(`document.getElementById('shortcuts-modal').classList.contains('is-open')`, 'the shortcuts dialog');
+    },
+  },
+};
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -81,7 +113,7 @@ function connect(wsUrl) {
   });
 }
 
-async function shoot(page, appUrl, { lang, theme, file, output }) {
+async function shoot(page, appUrl, { lang, theme, file, scene, output }) {
   const evaluate = async (expression) => {
     const { result, exceptionDetails } = await page('Runtime.evaluate', {
       expression,
@@ -98,12 +130,23 @@ async function shoot(page, appUrl, { lang, theme, file, output }) {
     }
     throw new Error(`Timed out waiting for ${what}.`);
   };
+  const app = {
+    waitFor,
+    key: (key) => evaluate(`window.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(key)} })), true`),
+    // 把正文里第一个匹配的块滚到离视口顶端 offset 像素的位置
+    scrollTo: async (selector, offset) => {
+      const top = `document.querySelector(${JSON.stringify(`#reader-article ${selector}`)}).getBoundingClientRect().top`;
+      await evaluate(`window.scrollTo(0, Math.round(${top} + window.scrollY - ${offset})), true`);
+      await waitFor(`Math.abs(${top} - ${offset}) < 2`, 'the page to scroll');
+    },
+  };
 
   // 每张都从干净的本地数据开始，再写入这一张要的主题和语言
   await page('Storage.clearDataForOrigin', { origin: new URL(appUrl).origin, storageTypes: 'all' });
   await page('Page.navigate', { url: appUrl });
   await waitFor(`!!document.getElementById('input-file')`, 'the landing page');
-  await evaluate(`localStorage.setItem('calmd.prefs.v1', ${JSON.stringify(JSON.stringify({ theme, lang }))})`);
+  const prefs = JSON.stringify({ theme, lang });
+  await evaluate(`localStorage.setItem('calmd.prefs.v1', ${JSON.stringify(prefs)})`);
   await page('Page.reload');
   await waitFor(
     `document.documentElement.dataset.theme === '${theme}' && !!document.getElementById('input-file')`,
@@ -116,21 +159,23 @@ async function shoot(page, appUrl, { lang, theme, file, output }) {
   await page('DOM.setFileInputFiles', { nodeId, files: [file] });
   await waitFor(`!!document.querySelector('#reader-article h1')`, 'the document');
   await evaluate(`document.fonts.ready.then(() => true)`);
-  // 视口里的图表画完再拍
+  // 图表画完，文档才算打开完：应用这时会把页面滚回顶端，等它做完再摆画面
   await waitFor(
-    `[...document.querySelectorAll('.calmd-mermaid')].every((el) => {
-      const box = el.getBoundingClientRect();
-      const inView = box.top < window.innerHeight && box.bottom > 0;
-      return !inView || el.classList.contains('is-rendered') || el.classList.contains('is-error');
-    })`,
+    `[...document.querySelectorAll('.calmd-mermaid')].every((el) => el.classList.contains('is-rendered') || el.classList.contains('is-error'))`,
     'diagrams',
   );
+  await sleep(400);
+  await scene.prepare?.(app);
   await sleep(600);
 
   const { data } = await page('Page.captureScreenshot', { format: 'png' });
   writeFileSync(output, Buffer.from(data, 'base64'));
   console.log(`wrote ${output}`);
 }
+
+const wanted = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(SCENES);
+const unknown = wanted.filter((name) => !(name in SCENES));
+if (unknown.length) throw new Error(`Unknown scene: ${unknown.join(', ')}. Scenes: ${Object.keys(SCENES).join(', ')}.`);
 
 const workDir = mkdtempSync(join(tmpdir(), 'calmd-shots-'));
 const server = await createServer({ root, logLevel: 'error', server: { host: '127.0.0.1' } });
@@ -150,9 +195,11 @@ try {
   for (const [lang, { source, name }] of Object.entries(DOCS)) {
     const file = join(workDir, name);
     copyFileSync(join(root, source), file);
-    for (const [mode, theme] of Object.entries(THEMES)) {
-      const output = join(root, 'docs/assets', `calmd-reader-${lang}-${mode}.png`);
-      await shoot(page, appUrl, { lang, theme, file, output });
+    for (const sceneName of wanted) {
+      for (const [mode, theme] of Object.entries(THEMES)) {
+        const output = join(root, 'docs/assets', `calmd-${sceneName}-${lang}-${mode}.png`);
+        await shoot(page, appUrl, { lang, theme, file, scene: SCENES[sceneName], output });
+      }
     }
   }
   cdp.close();
