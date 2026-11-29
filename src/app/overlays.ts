@@ -1,6 +1,7 @@
 // 目录/文件抽屉、粘贴与快捷键弹窗、图片 Lightbox
-import { setChromeVisible } from './chrome';
+import { setChromeVisible, syncScrollLock } from './chrome';
 import { openDocument } from './document';
+import { focusBack, focusInto, scrollBehavior } from './focus';
 import { ICONS } from './icons';
 import { escapeHtml, state, t } from './state';
 
@@ -12,7 +13,7 @@ export function renderDrawerBodyHtml(): string {
         ${state.bundle.docs
           .map(
             (d, idx) => `
-          <button type="button" class="file-item ${state.activeDoc?.id === d.id ? 'is-active' : ''}" data-open-bundle-idx="${idx}" title="${escapeHtml(d.path)}">
+          <button type="button" class="file-item ${state.activeDoc?.id === d.id ? 'is-active' : ''}" data-open-bundle-idx="${idx}" title="${escapeHtml(d.path)}"${state.activeDoc?.id === d.id ? ' aria-current="true"' : ''}>
             ${ICONS.file}
             <span class="file-item-text">${escapeHtml(d.path)}</span>
           </button>`,
@@ -84,7 +85,9 @@ export function renderShortcutsModalBody(): string {
 export function setDrawerTab(tab: 'toc' | 'files'): void {
   state.drawerTab = tab;
   document.querySelectorAll<HTMLButtonElement>('[data-drawer-tab]').forEach((el) => {
-    el.classList.toggle('is-active', el.dataset.drawerTab === state.drawerTab);
+    const active = el.dataset.drawerTab === state.drawerTab;
+    el.classList.toggle('is-active', active);
+    el.setAttribute('aria-pressed', String(active));
   });
   const body = document.getElementById('drawer-body');
   if (body) {
@@ -97,16 +100,31 @@ export function setDrawerOpen(open: boolean, tab?: 'toc' | 'files'): void {
   if (tab) {
     setDrawerTab(tab);
   }
+  const wasOpen = state.drawerOpen;
   state.drawerOpen = open;
   if (open) {
     state.settingsOpen = false;
     setChromeVisible(true);
   }
-  document.getElementById('reader-drawer')?.classList.toggle('is-open', open);
+  const drawer = document.getElementById('reader-drawer');
+  const toggle = document.getElementById('btn-toggle-drawer');
+  drawer?.classList.toggle('is-open', open);
   document.getElementById('drawer-backdrop')?.classList.toggle('is-open', open);
-  document.getElementById('btn-toggle-drawer')?.classList.toggle('is-active', open);
+  toggle?.classList.toggle('is-active', open);
+  toggle?.setAttribute('aria-expanded', String(open));
   document.getElementById('settings-popover')?.classList.remove('is-open');
-  document.getElementById('btn-toggle-settings')?.classList.remove('is-active');
+  const settingsToggle = document.getElementById('btn-toggle-settings');
+  settingsToggle?.classList.remove('is-active');
+  settingsToggle?.setAttribute('aria-expanded', 'false');
+  if (open && !wasOpen) {
+    focusInto(
+      'reader-drawer',
+      drawer?.querySelector<HTMLElement>('.toc-link.is-active, .file-item.is-active') ??
+        drawer?.querySelector<HTMLElement>('.drawer-tab.is-active'),
+    );
+  } else if (!open && wasOpen) {
+    focusBack('reader-drawer');
+  }
 }
 
 export function bindDrawerBodyEvents(): void {
@@ -118,7 +136,7 @@ export function bindDrawerBodyEvents(): void {
       e.preventDefault();
       const targetId = link.getAttribute('href')?.slice(1);
       if (targetId) {
-        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById(targetId)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
       }
       setDrawerOpen(false);
     });
@@ -135,17 +153,29 @@ export function bindDrawerBodyEvents(): void {
 }
 
 export function openPasteModal(): void {
+  if (state.pasteOpen) return;
   state.pasteOpen = true;
-  const modal = document.getElementById('paste-modal');
-  modal?.classList.add('is-open');
-  window.setTimeout(() => {
-    (document.getElementById('paste-textarea') as HTMLTextAreaElement | null)?.focus();
-  }, 40);
+  document.getElementById('paste-modal')?.classList.add('is-open');
+  syncScrollLock();
+  focusInto('paste-modal', document.getElementById('paste-textarea'));
+  growPasteArea();
 }
 
 export function closePasteModal(): void {
+  if (!state.pasteOpen) return;
   state.pasteOpen = false;
   document.getElementById('paste-modal')?.classList.remove('is-open');
+  syncScrollLock();
+  focusBack('paste-modal');
+}
+
+/** 粘贴框随内容增高；浏览器不支持 field-sizing 时用脚本量高度 */
+export function growPasteArea(): void {
+  const area = document.getElementById('paste-textarea') as HTMLTextAreaElement | null;
+  if (!area || !state.pasteOpen) return;
+  if (typeof CSS !== 'undefined' && CSS.supports?.('field-sizing', 'content')) return;
+  area.style.height = 'auto';
+  area.style.height = `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`;
 }
 
 export function submitPasteModal(): void {
@@ -168,8 +198,26 @@ export function submitPasteModal(): void {
 }
 
 export function setShortcutsOpen(open: boolean): void {
+  if (state.shortcutsOpen === open) return;
   state.shortcutsOpen = open;
   document.getElementById('shortcuts-modal')?.classList.toggle('is-open', open);
+  syncScrollLock();
+  if (open) {
+    focusInto('shortcuts-modal', document.getElementById('close-shortcuts-modal'));
+  } else {
+    focusBack('shortcuts-modal');
+  }
+}
+
+/** 正文里能点开放大的图片也能用键盘聚焦，按回车或空格放大；带链接的图片跟随链接 */
+export function markZoomableImages(): void {
+  const label = t().zoomImage;
+  document.querySelectorAll<HTMLImageElement>('#reader-article img.readable-img').forEach((img) => {
+    if (img.closest('a')) return;
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', img.alt ? `${label}: ${img.alt}` : label);
+  });
 }
 
 export function openLightbox(src: string, alt: string): void {

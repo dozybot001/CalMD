@@ -1,5 +1,6 @@
 // 自动隐藏顶栏、阅读进度、全屏与轻提示
 import { saveSessionScroll, updateRecentScroll } from '../core/storage';
+import { hasKeyboardFocus } from './focus';
 import { ICONS } from './icons';
 import { state, t } from './state';
 
@@ -37,6 +38,7 @@ export function scheduleChromeHide(): void {
       !state.settingsOpen &&
       !state.drawerOpen &&
       !state.shortcutsOpen &&
+      !hasKeyboardFocus(document.getElementById('reader-bar')) &&
       (window.scrollY > 60 || state.isFullscreen)
     ) {
       setChromeVisible(false);
@@ -46,6 +48,11 @@ export function scheduleChromeHide(): void {
 
 export function cancelChromeHide(): void {
   if (hideTimer !== null) window.clearTimeout(hideTimer);
+}
+
+/** 弹窗打开时锁住背景页面的滚动 */
+export function syncScrollLock(): void {
+  document.documentElement.classList.toggle('has-modal', state.pasteOpen || state.shortcutsOpen);
 }
 
 export function syncEdgeFocusBlocks(ratio: number): void {
@@ -74,7 +81,13 @@ export function updateProgressAndScrollSave(): void {
   const dy = window.scrollY - state.lastScrollY;
   state.lastScrollY = window.scrollY;
 
-  if (dy > 14 && window.scrollY > 80 && !state.settingsOpen && !state.drawerOpen) {
+  if (
+    dy > 14 &&
+    window.scrollY > 80 &&
+    !state.settingsOpen &&
+    !state.drawerOpen &&
+    !hasKeyboardFocus(document.getElementById('reader-bar'))
+  ) {
     setChromeVisible(false);
   } else if (dy < -24 || window.scrollY <= 36) {
     setChromeVisible(true);

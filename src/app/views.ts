@@ -1,6 +1,8 @@
 // 首页与阅读页的整体渲染
 import type { Frontmatter } from '../core/markdown';
+import { syncScrollLock } from './chrome';
 import { bindLandingEvents, bindReaderEvents, bindSharedEvents } from './events';
+import { rememberFocus } from './focus';
 import { ICONS } from './icons';
 import { renderDrawerBodyHtml, renderShortcutsModalBody } from './overlays';
 import { renderSettingsHtml } from './settings';
@@ -32,10 +34,12 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
   const root = document.getElementById('app');
   if (!root) return;
   const m = t();
+  const restoreFocus = rememberFocus(root);
 
+  // 两个文件输入框只由按钮代为触发，不进 Tab 顺序，也不给读屏朗读
   const sharedOverlays = `
-    <input id="input-file" type="file" accept=".md,.markdown,.mdown,.mkd,.mdx,.txt,text/markdown,text/plain" class="sr-only" />
-    <input id="input-folder" type="file" webkitdirectory directory multiple class="sr-only" />
+    <input id="input-file" type="file" accept=".md,.markdown,.mdown,.mkd,.mdx,.txt,text/markdown,text/plain" class="sr-only" tabindex="-1" aria-hidden="true" />
+    <input id="input-folder" type="file" webkitdirectory directory multiple class="sr-only" tabindex="-1" aria-hidden="true" />
 
     <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
       <div class="drop-overlay-box">${m.dropOverlay}</div>
@@ -45,10 +49,10 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="paste-modal-title">
         <div class="modal-header">
           <h2 class="modal-title" id="paste-modal-title">${m.pasteModalTitle}</h2>
-          <button type="button" class="icon-btn" id="close-paste-modal" aria-label="${m.cancel}">${ICONS.close}</button>
+          <button type="button" class="icon-btn" id="close-paste-modal" aria-label="${m.close}">${ICONS.close}</button>
         </div>
-        <div class="modal-body">
-          <textarea id="paste-textarea" class="paste-area" placeholder="${escapeHtml(m.pastePlaceholder)}"></textarea>
+        <div class="modal-body paste-body scroll-fade">
+          <textarea id="paste-textarea" class="paste-area" aria-labelledby="paste-modal-title" placeholder="${escapeHtml(m.pastePlaceholder)}"></textarea>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-ghost" id="cancel-paste-btn">${m.cancel}</button>
@@ -61,9 +65,9 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title">
         <div class="modal-header">
           <h2 class="modal-title" id="shortcuts-modal-title">${m.shortcutsTitle}</h2>
-          <button type="button" class="icon-btn" id="close-shortcuts-modal" aria-label="${m.cancel}">${ICONS.close}</button>
+          <button type="button" class="icon-btn" id="close-shortcuts-modal" aria-label="${m.close}">${ICONS.close}</button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body scroll-fade" tabindex="0" role="group" aria-labelledby="shortcuts-modal-title">
           ${renderShortcutsModalBody()}
         </div>
       </div>
@@ -152,6 +156,8 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
     `;
     bindLandingEvents();
     bindSharedEvents();
+    syncScrollLock();
+    restoreFocus();
     return;
   }
 
@@ -167,7 +173,7 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
         <button type="button" class="icon-btn" id="btn-back-home" title="${m.backHome} (H)" aria-label="${m.backHome}">
           ${ICONS.back}
         </button>
-        <button type="button" class="icon-btn ${state.drawerOpen ? 'is-active' : ''}" id="btn-toggle-drawer" title="${hasMultipleFiles ? `${m.toc} / ${m.files}` : m.toc} (T)" aria-label="${m.toc}">
+        <button type="button" class="icon-btn ${state.drawerOpen ? 'is-active' : ''}" id="btn-toggle-drawer" title="${hasMultipleFiles ? `${m.toc} / ${m.files}` : m.toc} (T)" aria-label="${m.toc}" aria-expanded="${state.drawerOpen}" aria-controls="reader-drawer">
           ${ICONS.toc}
         </button>
         <div class="doc-title-wrap">
@@ -180,10 +186,10 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
         <button type="button" class="icon-btn" id="btn-open-file-reader" title="${m.openFile} (O)" aria-label="${m.openFile}">
           ${ICONS.open}
         </button>
-        <button type="button" class="icon-btn ${state.prefs.focusMode ? 'is-active' : ''}" id="btn-toggle-focus" title="${m.focusMode} (S)" aria-label="${m.focusMode}">
+        <button type="button" class="icon-btn ${state.prefs.focusMode ? 'is-active' : ''}" id="btn-toggle-focus" title="${m.focusMode} (S)" aria-label="${m.focusMode}" aria-pressed="${state.prefs.focusMode}">
           ${ICONS.focus}
         </button>
-        <button type="button" class="icon-btn ${state.settingsOpen ? 'is-active' : ''}" id="btn-toggle-settings" title="${m.appearance} (A)" aria-label="${m.appearance}">
+        <button type="button" class="icon-btn ${state.settingsOpen ? 'is-active' : ''}" id="btn-toggle-settings" title="${m.appearance} (A)" aria-label="${m.appearance}" aria-expanded="${state.settingsOpen}" aria-controls="settings-popover">
           ${ICONS.type}
         </button>
         <button type="button" class="icon-btn ${state.isFullscreen ? 'is-active' : ''}" id="btn-fullscreen" title="${state.isFullscreen ? m.exitFullscreen : m.fullscreen} (F)" aria-label="${m.fullscreen}">
@@ -199,21 +205,21 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
     <aside id="reader-drawer" class="drawer ${state.drawerOpen ? 'is-open' : ''}" aria-label="${m.toc}">
       <div class="drawer-header">
         <div class="drawer-tabs">
-          <button type="button" class="drawer-tab ${state.drawerTab === 'toc' ? 'is-active' : ''}" data-drawer-tab="toc">${ICONS.toc}<span>${m.toc}</span></button>
+          <button type="button" class="drawer-tab ${state.drawerTab === 'toc' ? 'is-active' : ''}" data-drawer-tab="toc" aria-pressed="${state.drawerTab === 'toc'}">${ICONS.toc}<span>${m.toc}</span></button>
           ${
             hasMultipleFiles
-              ? `<button type="button" class="drawer-tab ${state.drawerTab === 'files' ? 'is-active' : ''}" data-drawer-tab="files">${ICONS.folder}<span>${m.files} (${state.bundle!.docs.length})</span></button>`
+              ? `<button type="button" class="drawer-tab ${state.drawerTab === 'files' ? 'is-active' : ''}" data-drawer-tab="files" aria-pressed="${state.drawerTab === 'files'}">${ICONS.folder}<span>${m.files} (${state.bundle!.docs.length})</span></button>`
               : ''
           }
         </div>
-        <button type="button" class="icon-btn" id="btn-close-drawer" aria-label="${m.cancel}">${ICONS.close}</button>
+        <button type="button" class="icon-btn" id="btn-close-drawer" aria-label="${m.close}">${ICONS.close}</button>
       </div>
-      <div id="drawer-body" class="drawer-body">
+      <div id="drawer-body" class="drawer-body scroll-fade">
         ${renderDrawerBodyHtml()}
       </div>
     </aside>
 
-    <div id="settings-popover" class="popover ${state.settingsOpen ? 'is-open' : ''}" role="dialog" aria-label="${m.appearance}">
+    <div id="settings-popover" class="popover scroll-fade ${state.settingsOpen ? 'is-open' : ''}" role="dialog" aria-label="${m.appearance}">
       ${renderSettingsHtml()}
     </div>
 
@@ -229,4 +235,6 @@ export function renderApp(articleHtml = '', frontmatter: Frontmatter | null = nu
 
   bindReaderEvents();
   bindSharedEvents();
+  syncScrollLock();
+  restoreFocus();
 }

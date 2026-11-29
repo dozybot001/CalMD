@@ -306,7 +306,7 @@ body.focus-mode .prose > *:hover {
   width: 0.94em;
   height: 0.94em;
   border-radius: 0.24em;
-  border: 1.5px solid var(--border-strong);
+  border: 1.5px solid var(--control-border);
   background: transparent;
   pointer-events: none;
 }
@@ -466,7 +466,6 @@ body.focus-mode .prose > *:hover {
   letter-spacing: 0.03em;
   text-transform: lowercase;
   color: var(--text-muted);
-  opacity: 0.72;
   padding: 0.22rem 0.4rem;
   user-select: none;
   pointer-events: none;
@@ -484,7 +483,8 @@ body.focus-mode .prose > *:hover {
   background: color-mix(in srgb, var(--code-bg) 82%, transparent);
   color: var(--text-muted);
   cursor: pointer;
-  opacity: 0.36;
+  /* 静止时也要认得出：再淡就不到图形 3:1 的对比度 */
+  opacity: 0.8;
   transition:
     opacity 150ms ease,
     color 150ms ease,
@@ -513,10 +513,9 @@ body.focus-mode .prose > *:hover {
   height: 15px;
 }
 
-@media (hover: none) {
-  .prose .code-copy {
-    opacity: 0.76;
-  }
+/* 可聚焦的横向滚动块：焦点框画在块内侧，不被外层圆角裁掉 */
+.prose [data-scroll-region]:focus-visible {
+  outline-offset: -2px;
 }
 
 .prose .code-block pre {

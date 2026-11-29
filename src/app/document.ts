@@ -22,7 +22,8 @@ import {
   saveSessionBundle,
 } from '../core/storage';
 import { scheduleChromeHide, showToast, updateProgressAndScrollSave } from './chrome';
-import { bindDrawerBodyEvents, renderDrawerBodyHtml } from './overlays';
+import { scrollBehavior, watchScrollRegions } from './focus';
+import { bindDrawerBodyEvents, markZoomableImages, renderDrawerBodyHtml } from './overlays';
 import { isDarkTheme, state, t } from './state';
 import { renderApp, renderFrontmatterHtml } from './views';
 
@@ -36,6 +37,14 @@ export function setupHeadingAndFocusObservers(): void {
 
   const article = document.getElementById('reader-article');
   if (!article) return;
+  markZoomableImages();
+  watchScrollRegions(article, (el) => {
+    const m = t();
+    if (el.matches('.table-wrap')) return m.scrollTable;
+    if (el.matches('.math-block')) return m.scrollMath;
+    if (el.matches('.calmd-mermaid')) return m.scrollDiagram;
+    return m.scrollCode;
+  });
 
   const headings = Array.from(article.querySelectorAll<HTMLElement>('h1[id], h2[id], h3[id], h4[id]'));
   if (headings.length > 0) {
@@ -45,7 +54,10 @@ export function setupHeadingAndFocusObservers(): void {
         if (!visible) return;
         const id = visible.target.id;
         document.querySelectorAll<HTMLAnchorElement>('.toc-link').forEach((link) => {
-          link.classList.toggle('is-active', link.getAttribute('href') === `#${id}`);
+          const active = link.getAttribute('href') === `#${id}`;
+          link.classList.toggle('is-active', active);
+          if (active) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
         });
       },
       { rootMargin: '-12% 0px -72% 0px', threshold: 0 },
@@ -219,6 +231,8 @@ export async function openDocument(
     restoreScrollRatio?: number;
     persistRecent?: boolean;
     targetHash?: string;
+    /** 只是换语言或主题重绘：保留已打开的目录、排版浮层和顶栏状态 */
+    keepPanels?: boolean;
   } = {},
 ): Promise<void> {
   activeWatcher?.stop();
@@ -232,11 +246,13 @@ export async function openDocument(
 
   state.activeDoc = doc;
   state.view = 'reader';
-  state.drawerOpen = false;
-  state.settingsOpen = false;
+  if (!options.keepPanels) {
+    state.drawerOpen = false;
+    state.settingsOpen = false;
+    state.chromeHidden = false;
+  }
   state.pasteOpen = false;
   state.shortcutsOpen = false;
-  state.chromeHidden = false;
   state.lastScrollY = 0;
 
   const m = t();
@@ -299,7 +315,7 @@ export async function openDocument(
   if (options.targetHash) {
     requestAnimationFrame(() => {
       const target = document.getElementById(options.targetHash!);
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
       updateProgressAndScrollSave();
     });
   } else if (options.restoreScrollRatio && options.restoreScrollRatio > 0.01) {
@@ -326,6 +342,7 @@ export function rerenderActiveDocument(): void {
     bundle: state.bundle,
     restoreScrollRatio: ratio,
     persistRecent: false,
+    keepPanels: true,
   });
 }
 

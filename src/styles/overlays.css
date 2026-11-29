@@ -40,18 +40,23 @@
   padding: 1rem;
   background: var(--backdrop);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 160ms ease;
+  transition:
+    opacity 160ms ease,
+    visibility 0s linear 160ms;
 }
 
 .modal-backdrop.is-open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
+  transition: opacity 160ms ease;
 }
 
 .modal {
-  width: min(560px, 100%);
-  max-height: calc(100vh - 2rem);
+  width: min(var(--dialog-width), 100%);
+  height: var(--dialog-height);
   display: flex;
   flex-direction: column;
   border-radius: 16px;
@@ -77,17 +82,28 @@
 }
 
 .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 1rem 1.15rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
+.paste-body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 粘贴框先铺满正文区，内容更多时自然增高，由正文区滚动 */
 .paste-area {
+  flex: 1 0 auto;
   width: 100%;
-  min-height: 220px;
-  resize: vertical;
+  min-height: 9rem;
+  field-sizing: content;
+  resize: none;
   padding: 0.85rem;
   border-radius: 10px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--control-border);
   background: var(--surface);
   color: var(--text);
   font-family: var(--font-mono);

@@ -2,6 +2,7 @@
 import type { FontId, LineHeightId, MeasureId, ThemeId } from '../core/storage';
 import { setChromeVisible, showToast } from './chrome';
 import { rerenderActiveDocument } from './document';
+import { focusBack, focusInto, rememberFocus } from './focus';
 import { ICONS } from './icons';
 import {
   FONT_ORDER,
@@ -21,8 +22,10 @@ import { renderApp } from './views';
 export function refreshSettingsPopover(): void {
   const pop = document.getElementById('settings-popover');
   if (!pop) return;
+  const restoreFocus = rememberFocus(pop);
   pop.innerHTML = renderSettingsHtml();
   bindSettingsEvents();
+  restoreFocus();
 }
 
 export function applyTheme(next: ThemeId, notify = false): void {
@@ -111,7 +114,7 @@ export function renderSettingsHtml(): string {
         ${themes
           .map(
             (th) => `
-          <button type="button" class="theme-swatch ${p.theme === th.id ? 'is-active' : ''}" data-set-theme="${th.id}">
+          <button type="button" class="theme-swatch ${p.theme === th.id ? 'is-active' : ''}" data-set-theme="${th.id}" aria-pressed="${p.theme === th.id}">
             <span class="theme-dot" style="background:${th.bg}; box-shadow: inset 0 0 0 4px ${th.bg}, inset 0 0 0 11px ${th.dot}22;"></span>
             <span>${th.label}</span>
           </button>`,
@@ -125,7 +128,7 @@ export function renderSettingsHtml(): string {
       <div class="seg-group">
         ${fonts
           .map(
-            (f) => `<button type="button" class="seg-btn ${p.font === f.id ? 'is-active' : ''}" data-set-font="${f.id}">${f.label}</button>`,
+            (f) => `<button type="button" class="seg-btn ${p.font === f.id ? 'is-active' : ''}" data-set-font="${f.id}" aria-pressed="${p.font === f.id}">${f.label}</button>`,
           )
           .join('')}
       </div>
@@ -134,9 +137,9 @@ export function renderSettingsHtml(): string {
     <div class="setting-group">
       <div class="setting-label"><span>${m.fontSize}</span></div>
       <div class="stepper">
-        <button type="button" class="stepper-btn" id="font-dec" aria-label="Decrease font size">A−</button>
-        <span class="stepper-val" id="font-size-val">${p.fontSize}px</span>
-        <button type="button" class="stepper-btn" id="font-inc" aria-label="Increase font size">A+</button>
+        <button type="button" class="stepper-btn" id="font-dec" aria-label="${m.fontSizeDecrease}" data-glyph="A−"></button>
+        <span class="stepper-val" id="font-size-val" aria-live="polite">${p.fontSize}px</span>
+        <button type="button" class="stepper-btn" id="font-inc" aria-label="${m.fontSizeIncrease}" data-glyph="A+"></button>
       </div>
     </div>
 
@@ -148,7 +151,7 @@ export function renderSettingsHtml(): string {
       <div class="seg-group">
         ${measures
           .map(
-            (ms) => `<button type="button" class="seg-btn seg-btn-icon-only ${p.measure === ms.id ? 'is-active' : ''}" data-set-measure="${ms.id}" title="${ms.label}" aria-label="${ms.label}">${ms.icon}</button>`,
+            (ms) => `<button type="button" class="seg-btn seg-btn-icon-only ${p.measure === ms.id ? 'is-active' : ''}" data-set-measure="${ms.id}" title="${ms.label}" aria-label="${ms.label}" aria-pressed="${p.measure === ms.id}">${ms.icon}</button>`,
           )
           .join('')}
       </div>
@@ -159,17 +162,17 @@ export function renderSettingsHtml(): string {
       <div class="seg-group">
         ${lineHeights
           .map(
-            (lh) => `<button type="button" class="seg-btn ${p.lineHeight === lh.id ? 'is-active' : ''}" data-set-lh="${lh.id}" title="${lh.label}">${lh.icon}<span>${lh.label}</span></button>`,
+            (lh) => `<button type="button" class="seg-btn ${p.lineHeight === lh.id ? 'is-active' : ''}" data-set-lh="${lh.id}" title="${lh.label}" aria-pressed="${p.lineHeight === lh.id}">${lh.icon}<span>${lh.label}</span></button>`,
           )
           .join('')}
       </div>
     </div>
 
     <div class="setting-group">
-      <button type="button" class="toggle-row ${p.focusMode ? 'is-active' : ''}" id="toggle-focus-setting">
+      <button type="button" class="toggle-row ${p.focusMode ? 'is-active' : ''}" id="toggle-focus-setting" role="switch" aria-checked="${p.focusMode}" aria-labelledby="focus-setting-title" aria-describedby="focus-setting-hint">
         <div>
-          <div class="toggle-row-title">${m.focusMode}</div>
-          <div class="toggle-row-hint">${m.focusHint}</div>
+          <div class="toggle-row-title" id="focus-setting-title">${m.focusMode}</div>
+          <div class="toggle-row-hint" id="focus-setting-hint">${m.focusHint}</div>
         </div>
         <span class="toggle-pill" aria-hidden="true"></span>
       </button>
@@ -178,24 +181,35 @@ export function renderSettingsHtml(): string {
     <div class="setting-group">
       <div class="setting-label"><span>${m.language}</span></div>
       <div class="seg-group">
-        <button type="button" class="seg-btn ${p.lang === 'zh' ? 'is-active' : ''}" data-set-lang="zh">简体中文</button>
-        <button type="button" class="seg-btn ${p.lang === 'en' ? 'is-active' : ''}" data-set-lang="en">English</button>
+        <button type="button" class="seg-btn ${p.lang === 'zh' ? 'is-active' : ''}" data-set-lang="zh" lang="zh-CN" aria-pressed="${p.lang === 'zh'}">简体中文</button>
+        <button type="button" class="seg-btn ${p.lang === 'en' ? 'is-active' : ''}" data-set-lang="en" lang="en" aria-pressed="${p.lang === 'en'}">English</button>
       </div>
     </div>
   `;
 }
 
 export function setSettingsOpen(open: boolean): void {
+  const wasOpen = state.settingsOpen;
   state.settingsOpen = open;
   if (open) {
     state.drawerOpen = false;
     setChromeVisible(true);
   }
-  document.getElementById('settings-popover')?.classList.toggle('is-open', open);
-  document.getElementById('btn-toggle-settings')?.classList.toggle('is-active', open);
+  const pop = document.getElementById('settings-popover');
+  const toggle = document.getElementById('btn-toggle-settings');
+  pop?.classList.toggle('is-open', open);
+  toggle?.classList.toggle('is-active', open);
+  toggle?.setAttribute('aria-expanded', String(open));
   document.getElementById('reader-drawer')?.classList.remove('is-open');
   document.getElementById('drawer-backdrop')?.classList.remove('is-open');
-  document.getElementById('btn-toggle-drawer')?.classList.remove('is-active');
+  const drawerToggle = document.getElementById('btn-toggle-drawer');
+  drawerToggle?.classList.remove('is-active');
+  drawerToggle?.setAttribute('aria-expanded', 'false');
+  if (open && !wasOpen) {
+    focusInto('settings-popover', pop?.querySelector<HTMLElement>('[aria-pressed="true"]'));
+  } else if (!open && wasOpen) {
+    focusBack('settings-popover');
+  }
 }
 
 export function bindSettingsEvents(): void {
@@ -241,6 +255,7 @@ export function bindSettingsEvents(): void {
 
   pop.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (state.prefs.lang === btn.dataset.setLang) return;
       state.prefs.lang = btn.dataset.setLang as 'zh' | 'en';
       applyPrefsToDocument();
       rerenderActiveDocument();
@@ -262,9 +277,12 @@ export function adjustFontSize(delta: number, notify = true): void {
 export function toggleFocusMode(notify = true): void {
   state.prefs.focusMode = !state.prefs.focusMode;
   applyPrefsToDocument();
-  document.getElementById('btn-toggle-focus')?.classList.toggle('is-active', state.prefs.focusMode);
+  const barToggle = document.getElementById('btn-toggle-focus');
+  barToggle?.classList.toggle('is-active', state.prefs.focusMode);
+  barToggle?.setAttribute('aria-pressed', String(state.prefs.focusMode));
   refreshSettingsPopover();
   if (notify) {
-    showToast(`${t().focusMode} · ${state.prefs.focusMode ? 'ON' : 'OFF'}`, 1400);
+    const m = t();
+    showToast(`${m.focusMode} · ${state.prefs.focusMode ? m.stateOn : m.stateOff}`, 1400);
   }
 }

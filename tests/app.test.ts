@@ -1,6 +1,7 @@
 // 界面层冒烟测试：入口能启动，文档能打开，常用快捷键与浮层联动正常。
 // 应用是带模块级状态的单例，下面的用例按顺序共用同一个页面。
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { watchScrollRegions } from '../src/app/focus';
 
 // jsdom 没有布局能力，图表渲染另在真实浏览器里核对
 vi.mock('../src/core/mermaid', () => ({
@@ -109,6 +110,65 @@ describe('app shell', () => {
     expect(isOpen('shortcuts-modal')).toBe(false);
   });
 
+  it('exposes focus mode as a switch and keeps keyboard focus on it', () => {
+    press('a');
+    const toggle = () => byId('toggle-focus-setting');
+    expect(toggle().getAttribute('role')).toBe('switch');
+    const before = toggle().getAttribute('aria-checked');
+    toggle().focus();
+    toggle().click();
+    expect(toggle().getAttribute('aria-checked')).not.toBe(before);
+    expect(document.activeElement).toBe(toggle());
+    expect(byId('btn-toggle-focus').getAttribute('aria-pressed')).toBe(
+      toggle().getAttribute('aria-checked'),
+    );
+    toggle().click();
+    expect(toggle().getAttribute('aria-checked')).toBe(before);
+    press('Escape');
+  });
+
+  it('keeps the appearance popover open and focused when the language changes', async () => {
+    press('a');
+    const inactive = (): HTMLButtonElement => {
+      const btn = document.querySelector<HTMLButtonElement>('[data-set-lang][aria-pressed="false"]');
+      if (!btn) throw new Error('language button not found');
+      return btn;
+    };
+    const lang = document.documentElement.lang;
+    const label = byId('font-dec').getAttribute('aria-label');
+    const target = inactive().dataset.setLang;
+
+    inactive().focus();
+    inactive().click();
+    await vi.waitFor(() => expect(byId('font-dec').getAttribute('aria-label')).not.toBe(label));
+    expect(document.documentElement.lang).not.toBe(lang);
+    expect(isOpen('settings-popover')).toBe(true);
+    expect((document.activeElement as HTMLElement).dataset.setLang).toBe(target);
+
+    inactive().click();
+    await vi.waitFor(() => expect(byId('font-dec').getAttribute('aria-label')).toBe(label));
+    press('Escape');
+    expect(isOpen('settings-popover')).toBe(false);
+  });
+
+  it('moves focus into the shortcuts dialog, keeps Tab inside and hands focus back', () => {
+    byId('btn-shortcuts').focus();
+    byId('btn-shortcuts').click();
+    expect(isOpen('shortcuts-modal')).toBe(true);
+    expect(document.activeElement).toBe(byId('close-shortcuts-modal'));
+    expect(document.documentElement.classList.contains('has-modal')).toBe(true);
+
+    const body = document.querySelector<HTMLElement>('#shortcuts-modal .modal-body');
+    body?.focus();
+    body?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(byId('close-shortcuts-modal'));
+
+    press('Escape');
+    expect(isOpen('shortcuts-modal')).toBe(false);
+    expect(document.activeElement).toBe(byId('btn-shortcuts'));
+    expect(document.documentElement.classList.contains('has-modal')).toBe(false);
+  });
+
   it('returns to the landing page with H', () => {
     press('h');
     expect(document.querySelector('.landing')).not.toBeNull();
@@ -129,5 +189,26 @@ describe('app shell', () => {
     expect(article.querySelector('script')).toBeNull();
     expect(article.querySelector('a[href^="javascript:"]')).toBeNull();
     expect(document.querySelector('.doc-title')?.textContent).toBe('Pasted title.md');
+  });
+});
+
+describe('scroll regions', () => {
+  it('makes blocks wider than the column focusable and releases them once they fit', () => {
+    const root = document.createElement('div');
+    root.innerHTML = '<pre>wide</pre><div class="table-wrap">fits</div>';
+    const pre = root.querySelector('pre') as HTMLElement;
+    let contentWidth = 500;
+    Object.defineProperty(pre, 'scrollWidth', { get: () => contentWidth });
+    Object.defineProperty(pre, 'clientWidth', { get: () => 200 });
+
+    watchScrollRegions(root, () => 'Code block');
+    expect(pre.tabIndex).toBe(0);
+    expect(pre.getAttribute('aria-label')).toBe('Code block');
+    expect(root.querySelector('.table-wrap')?.hasAttribute('tabindex')).toBe(false);
+
+    contentWidth = 180;
+    watchScrollRegions(root, () => 'Code block');
+    expect(pre.hasAttribute('tabindex')).toBe(false);
+    expect(pre.hasAttribute('aria-label')).toBe(false);
   });
 });

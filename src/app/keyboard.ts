@@ -16,9 +16,11 @@ import {
   triggerOpenFilePicker,
   triggerOpenFolderPicker,
 } from './document';
+import { scrollBehavior, trapTab } from './focus';
 import {
   closeLightbox,
   closePasteModal,
+  growPasteArea,
   openPasteModal,
   setDrawerOpen,
   setShortcutsOpen,
@@ -60,12 +62,20 @@ export function jumpHeading(direction: 1 | -1): void {
     }
   }
   if (target) {
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   }
 }
 
 export function bindGlobalEvents(): void {
   window.addEventListener('scroll', updateProgressAndScrollSave, { passive: true });
+  window.addEventListener('resize', growPasteArea);
+
+  // 弹窗打开时 Tab 只在弹窗内循环
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const modal = document.querySelector<HTMLElement>('.modal-backdrop.is-open .modal');
+    if (modal) trapTab(modal, e);
+  });
 
   document.addEventListener('fullscreenchange', () => {
     state.isFullscreen = Boolean(document.fullscreenElement);
@@ -76,15 +86,18 @@ export function bindGlobalEvents(): void {
     }
   });
 
-  // 点击空白处关闭排版浮层
+  // 点击空白处关闭排版浮层。浮层里的控件点完会重绘，原来的节点已不在页面上，
+  // 所以按点击当时经过的节点判断是不是点在浮层里
   document.addEventListener('click', (e) => {
     if (!state.settingsOpen) return;
-    const target = e.target as Node;
-    const pop = document.getElementById('settings-popover');
-    const btn = document.getElementById('btn-toggle-settings');
-    if (pop && !pop.contains(target) && btn && !btn.contains(target)) {
-      setSettingsOpen(false);
-    }
+    const inside = e
+      .composedPath()
+      .some(
+        (node) =>
+          node instanceof HTMLElement &&
+          (node.id === 'settings-popover' || node.id === 'btn-toggle-settings'),
+      );
+    if (!inside) setSettingsOpen(false);
   });
 
   // 全局拖拽导入（首页和阅读态均支持直接拖新文档切换）
@@ -280,10 +293,10 @@ export function bindGlobalEvents(): void {
       cycleFont();
     } else if (k === 'j') {
       e.preventDefault();
-      window.scrollBy({ top: 240, behavior: 'smooth' });
+      window.scrollBy({ top: 240, behavior: scrollBehavior() });
     } else if (k === 'k') {
       e.preventDefault();
-      window.scrollBy({ top: -240, behavior: 'smooth' });
+      window.scrollBy({ top: -240, behavior: scrollBehavior() });
     } else if (k === 'n') {
       e.preventDefault();
       jumpHeading(1);
@@ -293,9 +306,9 @@ export function bindGlobalEvents(): void {
     } else if (k === 'g') {
       e.preventDefault();
       if (e.shiftKey) {
-        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: scrollBehavior() });
       } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: scrollBehavior() });
       }
     } else if (e.key === ',') {
       e.preventDefault();

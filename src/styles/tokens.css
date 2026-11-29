@@ -6,7 +6,7 @@
   --surface-hover: #eae5dc;
   --text: #1f1e1b;
   --text-secondary: #59554d;
-  --text-muted: #847f75;
+  --text-muted: #706b63;
   --border: #e6e0d5;
   --border-strong: #d5cdc0;
   --accent: #476a5b;
@@ -36,7 +36,7 @@
   --hljs-string: #426d58;
   --hljs-number: #9c5b2c;
   --hljs-title: #2f5c7e;
-  --hljs-comment: #8c867b;
+  --hljs-comment: #716b62;
   --hljs-attr: #7d6235;
   --hljs-meta: #6e5a85;
   --hljs-deletion: #a3433b;
@@ -50,15 +50,15 @@
   --surface-hover: #dfd3b8;
   --text: #2c2319;
   --text-secondary: #5f503f;
-  --text-muted: #84735e;
+  --text-muted: #6d5f4e;
   --border: #ddd1b6;
   --border-strong: #c9ba9a;
-  --accent: #526a4d;
-  --accent-soft: rgba(82, 106, 77, 0.12);
+  --accent: #495e45;
+  --accent-soft: rgba(73, 94, 69, 0.12);
   --accent-text: #faf6eb;
   --code-bg: #ebe2cc;
   --code-border: #dcd0b4;
-  --quote-bg: rgba(82, 106, 77, 0.06);
+  --quote-bg: rgba(73, 94, 69, 0.06);
   --shadow-sm: 0 2px 10px rgba(44, 35, 25, 0.07);
   --shadow-lg: 0 16px 42px rgba(44, 35, 25, 0.16);
   --backdrop: rgba(44, 35, 25, 0.36);
@@ -78,7 +78,7 @@
   --hljs-string: #466844;
   --hljs-number: #975325;
   --hljs-title: #2f5774;
-  --hljs-comment: #8a7a64;
+  --hljs-comment: #6f6250;
   --hljs-attr: #7a5c2d;
   --hljs-meta: #67507a;
   --hljs-deletion: #9d3f35;
@@ -92,7 +92,7 @@
   --surface-hover: #2c2f36;
   --text: #dddad2;
   --text-secondary: #a7a39a;
-  --text-muted: #7b7870;
+  --text-muted: #908d85;
   --border: #2e3138;
   --border-strong: #3e424b;
   --accent: #84b09c;
@@ -120,7 +120,7 @@
   --hljs-string: #90be9f;
   --hljs-number: #d8a572;
   --hljs-title: #8bb9d9;
-  --hljs-comment: #76746e;
+  --hljs-comment: #8e8c85;
   --hljs-attr: #ccb17d;
   --hljs-meta: #b199cc;
   --hljs-deletion: #dc867d;
@@ -134,7 +134,7 @@
   --surface-hover: #21242a;
   --text: #d2cfc7;
   --text-secondary: #9c9890;
-  --text-muted: #6f6c65;
+  --text-muted: #86837a;
   --border: #24272d;
   --border-strong: #343841;
   --accent: #82ae9a;
@@ -162,7 +162,7 @@
   --hljs-string: #8dbb9b;
   --hljs-number: #d5a26f;
   --hljs-title: #88b6d6;
-  --hljs-comment: #6d6b66;
+  --hljs-comment: #83817b;
   --hljs-attr: #c8ad7a;
   --hljs-meta: #ad95c8;
   --hljs-deletion: #d8837a;
@@ -181,6 +181,19 @@
   --reader-size: 18px;
   --reader-line-height: 1.85;
   --reader-measure: 70ch;
+
+  /* 输入框、开关、勾选框的边界：四套主题下与页面底色、卡片底色的对比度都不低于 3:1 */
+  --control-border: color-mix(in srgb, var(--text-muted) 82%, var(--bg));
+
+  /* 对话框尺寸档位（目前只有这一档）：外框高度固定，内容在正文区内部滚动；矮屏时不超出可视高度 */
+  --dialog-width: 560px;
+  --dialog-height: min(clamp(360px, 72vh, 600px), calc(100vh - 2rem));
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --dialog-height: min(clamp(360px, 72dvh, 600px), calc(100dvh - 2rem));
+  }
 }
 
 [data-font='serif'] {

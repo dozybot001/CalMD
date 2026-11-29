@@ -17,6 +17,8 @@ export interface Messages {
   appearance: string;
   focusMode: string;
   focusHint: string;
+  stateOn: string;
+  stateOff: string;
   fullscreen: string;
   exitFullscreen: string;
   fullscreenToast: string;
@@ -31,6 +33,8 @@ export interface Messages {
   fontSans: string;
   fontMono: string;
   fontSize: string;
+  fontSizeDecrease: string;
+  fontSizeIncrease: string;
   measure: string;
   measureCompact: string;
   measureNarrow: string;
@@ -51,6 +55,12 @@ export interface Messages {
   pastePlaceholder: string;
   pasteConfirm: string;
   cancel: string;
+  close: string;
+  zoomImage: string;
+  scrollCode: string;
+  scrollTable: string;
+  scrollMath: string;
+  scrollDiagram: string;
   dropOverlay: string;
   unsupportedFile: string;
   emptyFolder: string;
@@ -107,6 +117,8 @@ const zh: Messages = {
   appearance: '排版',
   focusMode: '专注聚光',
   focusHint: '柔化非当前段落，聚焦眼前文字',
+  stateOn: '已开启',
+  stateOff: '已关闭',
   fullscreen: '全屏沉浸',
   exitFullscreen: '退出全屏',
   fullscreenToast: '已进入全屏沉浸阅读 · 按 Esc 或 F 退出',
@@ -121,6 +133,8 @@ const zh: Messages = {
   fontSans: '无衬线',
   fontMono: '等宽手稿',
   fontSize: '字号',
+  fontSizeDecrease: '减小字号',
+  fontSizeIncrease: '增大字号',
   measure: '版心宽度',
   measureCompact: '极窄',
   measureNarrow: '窄页',
@@ -141,6 +155,12 @@ const zh: Messages = {
   pastePlaceholder: '在这里粘贴 Markdown 内容…',
   pasteConfirm: '开始阅读',
   cancel: '取消',
+  close: '关闭',
+  zoomImage: '放大图片',
+  scrollCode: '代码块，可左右滚动',
+  scrollTable: '表格，可左右滚动',
+  scrollMath: '公式，可左右滚动',
+  scrollDiagram: '图表，可左右滚动',
   dropOverlay: '松开即可安静阅读',
   unsupportedFile: '未找到可读的 Markdown 文件（支持 .md / .markdown / .mdx / .txt）',
   emptyFolder: '这个文件夹里没有找到 .md 文档',
@@ -203,6 +223,8 @@ const en: Messages = {
   appearance: 'Typography',
   focusMode: 'Focus Dim',
   focusHint: 'Softly dims surrounding paragraphs while reading',
+  stateOn: 'On',
+  stateOff: 'Off',
   fullscreen: 'Fullscreen',
   exitFullscreen: 'Exit Fullscreen',
   fullscreenToast: 'Immersive fullscreen · Press Esc or F to exit',
@@ -217,6 +239,8 @@ const en: Messages = {
   fontSans: 'Sans',
   fontMono: 'Mono',
   fontSize: 'Font Size',
+  fontSizeDecrease: 'Decrease font size',
+  fontSizeIncrease: 'Increase font size',
   measure: 'Line Width',
   measureCompact: 'Compact',
   measureNarrow: 'Narrow',
@@ -237,6 +261,12 @@ const en: Messages = {
   pastePlaceholder: 'Paste your Markdown text here…',
   pasteConfirm: 'Start Reading',
   cancel: 'Cancel',
+  close: 'Close',
+  zoomImage: 'Enlarge image',
+  scrollCode: 'Code block, scrolls sideways',
+  scrollTable: 'Table, scrolls sideways',
+  scrollMath: 'Formula, scrolls sideways',
+  scrollDiagram: 'Diagram, scrolls sideways',
   dropOverlay: 'Release to read quietly',
   unsupportedFile: 'No readable Markdown file found (.md, .markdown, .mdx, .txt)',
   emptyFolder: 'No .md documents found in this folder',

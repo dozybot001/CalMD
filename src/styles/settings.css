@@ -8,22 +8,32 @@
   z-index: 52;
   width: min(320px, calc(100vw - 1.7rem));
   max-height: calc(100vh - 78px);
+  max-height: calc(100dvh - 78px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 1rem 1.05rem;
   border-radius: 14px;
   background: var(--bg);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-lg);
   opacity: 0;
+  visibility: hidden;
   transform: translateY(-6px) scale(0.985);
   pointer-events: none;
-  transition: opacity 160ms ease, transform 160ms ease;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease,
+    visibility 0s linear 160ms;
 }
 
 .popover.is-open {
   opacity: 1;
+  visibility: visible;
   transform: translateY(0) scale(1);
   pointer-events: auto;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
 }
 
 .setting-group {
@@ -155,6 +165,11 @@
   transition: background-color 140ms ease;
 }
 
+/* A−、A+ 是符号，由样式画出；读屏读按钮上的说明文字 */
+.stepper-btn::before {
+  content: attr(data-glyph);
+}
+
 .stepper-btn:hover {
   background: var(--surface-hover);
 }
@@ -195,7 +210,7 @@
   width: 34px;
   height: 20px;
   border-radius: 999px;
-  background: var(--border-strong);
+  background: var(--control-border);
   position: relative;
   flex-shrink: 0;
   transition: background-color 160ms ease;

@@ -10,11 +10,13 @@ import {
   triggerOpenFilePicker,
   triggerOpenFolderPicker,
 } from './document';
+import { scrollBehavior } from './focus';
 import { ICONS } from './icons';
 import {
   bindDrawerBodyEvents,
   closeLightbox,
   closePasteModal,
+  growPasteArea,
   openLightbox,
   openPasteModal,
   setDrawerOpen,
@@ -113,7 +115,7 @@ export function handleArticleLinkClick(link: HTMLAnchorElement, e: MouseEvent): 
     } catch {
       // keep raw
     }
-    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById(targetId)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     return;
   }
 
@@ -191,6 +193,12 @@ export function bindReaderEvents(): void {
     cancelChromeHide();
   });
   bar?.addEventListener('mouseleave', () => scheduleChromeHide());
+  // 键盘 Tab 到已隐藏的顶栏时把它显示出来，焦点离开后再按常规隐藏
+  bar?.addEventListener('focusin', () => {
+    setChromeVisible(true);
+    cancelChromeHide();
+  });
+  bar?.addEventListener('focusout', () => scheduleChromeHide());
 
   // 代码图标复制、相对文档链接跳转与图片 Lightbox
   const article = document.getElementById('reader-article');
@@ -228,6 +236,16 @@ export function bindReaderEvents(): void {
     }
   });
 
+  article?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const img = (e.target as HTMLElement | null)?.closest<HTMLImageElement>(
+      'img.readable-img[tabindex]',
+    );
+    if (!img?.src) return;
+    e.preventDefault();
+    openLightbox(img.src, img.alt);
+  });
+
   bindDrawerBodyEvents();
   bindSettingsEvents();
 }
@@ -255,6 +273,7 @@ export function bindSharedEvents(): void {
     if (e.target === e.currentTarget) closePasteModal();
   });
   document.getElementById('confirm-paste-btn')?.addEventListener('click', submitPasteModal);
+  document.getElementById('paste-textarea')?.addEventListener('input', growPasteArea);
 
   document.getElementById('close-shortcuts-modal')?.addEventListener('click', () => {
     setShortcutsOpen(false);
